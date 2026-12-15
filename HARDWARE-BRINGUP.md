@@ -1,11 +1,26 @@
 # kill -9 on a Raspberry Pi 5: bring-up steps
 
-The game and its tests run and pass on QNX 8.0 in QEMU x86_64 (`tests/last-run.txt`). It has **not** been run on a Pi 5 yet.
+The game and its tests run and pass on QNX 8.0 in QEMU x86_64 (`results/test-run.txt`). It has **not** been run on a Pi 5 yet.
 - The aarch64le binaries build: `make pi5`.
 - Every step below that depends on the board is marked *(check on board)*.
 - Each step ends in a **PASS** line. Stop at the first failure and read its note.
 
 The game needs no extra hardware. A Pi 5, an SD card, power and a network or console connection are enough.
+
+## First 10 minutes
+
+The shortest path to "level 1 works on the Pi". The details for each line are in Route A below.
+
+1. **Boot** the QNX 8.0 Quick Start Target Image (step 1).
+   **PASS:** a shell on the Pi, and `ssh` to it from the host works.
+2. **Check the board** with the four commands of step 2.
+   **PASS:** no tool prints `MISSING`, `/tmp writable` is printed, and you noted the pathtrust value.
+3. **Build** on the host: `rm -rf build/aarch64le && make pi5 K9_BIN=/data/k9/bin K9_SHARE=/data/k9/share` (step 3).
+   **PASS:** no warnings, and `grep -c /data/k9/bin build/aarch64le/k9` is not 0.
+4. **Deploy** with step 4's `scp` lines and the link loop.
+   **PASS:** `ls /data/k9/bin` lists `k9`, `k9u`, the 22 unit links, `slm` and `slmctl`.
+5. **Play level 1** on the Pi, as root: `export PATH=/data/k9/bin:$PATH; k9 start 1`, then `slmctl "stop beacon"; k9 check`.
+   **PASS:** `k9 check` ends in `RESULT: WIN`. If so, go on to the other levels (step 5).
 
 ## What is different from the QEMU image
 
@@ -99,7 +114,7 @@ k9 map
 
 Every level's winning moves are in `tests/test_levels.py` and in the codelab.
 
-**PASS per level:** after the level's winning moves, `k9 check` ends in `WON`. The level's tempting wrong move must not win.
+**PASS per level:** after the level's winning moves, `k9 check` ends in `RESULT: WIN`. The level's tempting wrong move must not win.
 
 *If a level fails:*
 - `cat /tmp/k9/run/<unit>.log` shows what each unit saw.

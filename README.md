@@ -166,3 +166,12 @@ performance.
 ## Licence
 
 MIT, see [LICENSE](LICENSE).
+
+Third-party assets (their licence files sit next to them):
+- Fonts in Critter Garden: IBM Plex Mono and Nunito, both SIL Open Font License 1.1
+  ([`ui/v2/assets/fonts/`](ui/v2/assets/fonts/)).
+- Icons in Critter Garden: [Lucide](https://lucide.dev) (lucide-static 0.468.0), ISC licence
+  ([`ui/v2/assets/icons/lucide-static-LICENSE.txt`](ui/v2/assets/icons/lucide-static-LICENSE.txt)).
+- Generated pictures: the critters were made with GPT-6.2 Astra image generation (prompts in
+  [`tools/k9view/fun/img/PROMPTS.md`](tools/k9view/fun/img/PROMPTS.md)); the Garden's meadow and raincloud
+  with FLUX.2-pro on Azure AI Foundry (prompts in [`ui/v2/assets/art/`](ui/v2/assets/art/)).

@@ -272,6 +272,15 @@ def edge(c):
     expect('No level running' in out and rc(out) == 2, 'edge: k9 check with no level running says so (exit 2)', out)
     out = c.run('k9 bogus; echo rc=$?')
     expect("unknown command 'bogus'" in out and rc(out) == 2, 'edge: an unknown command is named as unknown, even with no level (exit 2)', out)
+    for cmd in ('k9', 'k9 help'):
+        out = c.run(f'{cmd}; echo rc=$?')
+        expect('k9 start <n>' in out and rc(out) == 0, f'edge: `{cmd}` prints the command list', out)
+    out = c.run('k9 intro; echo rc=$?')
+    expect('Every piece on the board is a real QNX process' in out and rc(out) == 0, 'edge: k9 intro prints the welcome', out)
+    out = c.run('k9 map; echo rc=$?')
+    expect('No level running' in out and rc(out) == 2, 'edge: k9 map with no level running says so (exit 2)', out)
+    out = c.run('k9 stop; echo rc=$?')
+    expect('level stopped' in out and rc(out) == 0, 'edge: k9 stop with no level running is harmless', out)
     for bad in ('abc', '3x', '-1', '0', '""'):
         out = c.run(f'k9 start {bad}; echo rc=$?')
         expect('is not a level number' in out and rc(out) == 2, f'edge: k9 start {bad} is refused as not a level number', out)
@@ -288,6 +297,11 @@ def edge(c):
     out = c.run('k9 start 1')
     expect('LEVEL 1: The Undying' in out, 'edge: k9 start 1 works after the damaged state', out)
     slm = c.run('cat /tmp/k9/run/slm.pid').strip()
+    out = c.run('k9 brief')
+    expect('LEVEL 1: The Undying' in out and 'Rules' in out, 'edge: k9 brief repeats the briefing', out)
+    expect(re.search(r'beacon\s+\d+\s+1\s', c.run('k9 map -t')), 'edge: k9 map -t is the same as --table')
+    out = c.run('k9 send; echo rc=$?')
+    expect('usage: k9 send' in out and rc(out) == 2, 'edge: k9 send with no unit prints usage', out)
 
     # unknown or path-like unit names
     for bad in ('nosuch', '../../etc/passwd'):
@@ -313,6 +327,20 @@ def edge(c):
     c.run('slmctl "stop beacon"')
     out = c.run('k9 check')
     expect(result(out) == 'WIN', 'edge: the level is still winnable after the storm (slmctl "stop beacon")', out)
+
+    # restart-budget exhaustion: kill beacon more often than slm's -R 1000/min allows, so slm gives up.
+    # slmctl then shows the same INACTIVE DEAD as after "stop beacon"; the win must still be refused.
+    c.run('k9 restart >/dev/null')
+    slm = c.run('cat /tmp/k9/run/slm.pid').strip()
+    c.run('i=0; while [ $i -lt 3000 ]; do kill -9 $(cat /tmp/k9/run/beacon.pid) 2>/dev/null; i=$((i+1)); done; sleep 2', timeout=300)
+    out = c.run('slmctl "listall -v" | grep beacon')
+    expect('INACTIVE' in out, 'edge: 3000 kills exhaust slm\'s restart budget (slmctl: beacon INACTIVE)', out)
+    expect(c.run('cat /tmp/k9/run/slm.pid').strip() == slm, 'edge: slm itself is still alive after giving up (same pid)')
+    out = c.run('k9 check; echo rc=$?')
+    expect(result(out) == 'NOT YET' and 'slm gave up on it' in out and rc(out) == 1,
+           'edge: slm giving up is not a win: k9 check says NOT YET and names why', out)
+    out = c.run('k9 restart >/dev/null; k9 map --table')
+    expect(re.search(r'beacon\s+\d+\s+1\s', out), 'edge: k9 restart brings beacon back after slm gave up (gen 1)', out)
 
     # L2's prediction refuses a name that is not a unit, and records nothing
     c.run('k9 start 2 >/dev/null')

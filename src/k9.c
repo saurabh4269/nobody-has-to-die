@@ -515,11 +515,11 @@ static void cmd_map_board(const level_t *lv)
     if (sup[0]) printf("  %sslm supervises:%s %s\n", C_DIM, C_RESET, sup);
 }
 
-static void cmd_map(int table)
+static int cmd_map(int table)
 {
     int id = current_level();
     const level_t *lv = level_by_id(id);
-    if (!lv) { printf("No level running. Try: k9 levels, then k9 start 1\n"); return; }
+    if (!lv) { printf("  No level running. Try: k9 levels, then k9 start 1\n"); return 2; }
     char res[16] = "NOT YET";
     game_recall("result", res, sizeof res);
     const char *rc = !strcmp(res, "WON") ? C_GREEN : !strcmp(res, "LOST") ? C_RED : C_YELLOW;
@@ -532,6 +532,7 @@ static void cmd_map(int table)
     if (lv->map_extra) lv->map_extra();
     printf("  %s%s%s\n\n", C_DIM, table ? "GEN counts how many times a unit has started. STATE is thread 1's kernel state."
                                            : "Boxes: kernel state of thread 1, live from /proc.  ===> waiting on.  k9 map --table: details", C_RESET);
+    return 0;
 }
 
 /* ------------------------------------------------------------------ commands */
@@ -735,7 +736,7 @@ int main(int argc, char **argv)
         return cmd_start(id);
     }
     if (!strcmp(cmd, "stop")) { teardown(); printf("  level stopped.\n"); return 0; }
-    if (!strcmp(cmd, "map")) { cmd_map(argc > 2 && (!strcmp(argv[2], "--table") || !strcmp(argv[2], "-t"))); return 0; }
+    if (!strcmp(cmd, "map")) return cmd_map(argc > 2 && (!strcmp(argv[2], "--table") || !strcmp(argv[2], "-t")));
     if (!strcmp(cmd, "stream")) return cmd_stream(argc - 2, argv + 2);
 
     static const char *const level_cmds[] = { "brief", "hint", "check", "restart", "predict", "send", NULL };
