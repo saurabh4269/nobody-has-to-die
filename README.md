@@ -127,7 +127,8 @@ rescue ring is slm, and a sticker shows what you did to a creature (`SIGUSR1`, o
 pick a scene. [`ui/v2/CAPTURE.md`](ui/v2/CAPTURE.md) has all 20 scenes and how to re-shoot them.
 
 To replay a recorded take without QEMU: `python3 tools/k9view/k9view.py --replay ui/takes/B-gridlock.k9t`
-(add `--at SECONDS` to freeze on one moment). `ui/takes/` holds the four takes the demo video is cut from.
+(add `--at SECONDS` to freeze on one moment). `ui/takes/` holds four recorded takes; the screenshots and
+the film use them.
 
 **Second look: Critter Colony.** The same live view also comes in a playful theme at
 `http://127.0.0.1:5591/fun`. Each process is a little critter whose pose shows its state (on the phone
@@ -178,8 +179,8 @@ the other runs.
 - `image/kill9.build`: the QNX 8.0 boot image (mkifs buildfile). procnto runs with `-qt` (pathtrust:
   only the image filesystem is trusted); `/tmp` is a qnx6 RAM disk.
 - `tools/k9view/`: the optional live view (Python stdlib server + one HTML page; `fun/` holds the Critter Colony theme and its AI-made art).
-- `tests/film_takes.py` records demo-video takes (console as asciinema, plus the live-view frames of the
-  same boot); `tools/video/` cuts the film from them (edit list, renderer, end card).
+- `tests/film_takes.py` records the takes in `ui/takes/` (console as asciinema, plus the live-view frames
+  of the same boot). The film's source (script, Remotion project, audit, captions) is in `film/v2/`.
 - Only game-owned processes are ever signalled: the units recorded in `/tmp/k9/run` and the game's own
   `slm` instance.
 

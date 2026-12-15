@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Record the video takes listed in docs/video-plan.md, as data (no screen recording).
+"""Record the takes in TAKES below (they become ui/takes/), as data (no screen recording).
 
 Each take is one short QEMU boot (through the shared QEMU lock). Commands are typed into the serial
 console one character at a time at a human pace, and two things are recorded:

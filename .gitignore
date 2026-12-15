@@ -2,3 +2,7 @@ build/
 __pycache__/
 *.pyc
 .DS_Store
+# The earlier film's renderer and notes stay local (the new film is in film/v2/).
+/tools/video/
+/docs/video-AUDIT.md
+/docs/video-plan.md

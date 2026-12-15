@@ -7,7 +7,7 @@ pass count of our own tests.
 - **Name:** Nobody Has To Die
 - **Tagline:** A puzzle game where every piece is a real QNX 8.0 process, and `kill -9` is never the answer.
 - **Repo:** https://github.com/saurabh4269/nobody-has-to-die (MIT)
-- **Video:** `<YouTube URL>` (film v2, `film/kill9-film_v2.mp4`, under 3:00)
+- **Video:** `<YouTube URL>` (1:51; how it was made: `film/v2/`, upload text in `film/v2/UPLOAD.md`)
 - **Prize tracks to tick:** Best Codelab bonus; Community Choice. Category: `<coordinator's pick; Developer Tooling fits>`.
 
 ## Inspiration
@@ -137,14 +137,18 @@ claat-format Markdown, HTML/CSS.
 
 ## Disclosures
 
-- Video (its end card repeats the AI voice, the scripted typing, the real output and the simulated units):
-  - The voice-over is AI text-to-speech (Azure OpenAI `gpt-4o-mini-tts`). There is no music.
-  - Commands were typed by a script at human pace. Takes come from four separate QEMU boots and are
-    joined, and one frame is held under the mid-film line.
-  - All console and live-view output is real output of the game on QNX 8.0 in QEMU x86_64.
-  - The driver, sensor, vault and thermod units, and the temperature readings, are simulated game
-    stand-ins.
-  - Full audit: `docs/video-AUDIT.md`.
-- **Upload description:** paste the video bullets above into the YouTube description.
+- Video:
+  - The narration is AI text-to-speech (ElevenLabs `eleven_v3`, lightly sped up). The music and all sound
+    effects, including the applause, are generated (ElevenLabs music and sound-effects; prompts in
+    `film/v2/audio/`).
+  - All game footage is real output of the game on QNX 8.0 in QEMU x86_64: the Critter Garden replaying
+    the frames the game streamed during two recorded runs, and the serial console of the same run,
+    restyled in the garden's fonts and colours (its text is unchanged).
+  - Commands in those runs were typed by a script at human pace. The film joins the two runs (The
+    Undying and Gridlock), trims and jump-cuts them, holds some frames under lines, and plays one run
+    backwards for the opening rewind.
+  - The units (driver, relay, planner, beacon...) are simulated game stand-ins that drive no hardware.
+  - Full audit: `film/v2/AUDIT.md`.
+- **Upload description:** `film/v2/UPLOAD.md` (title, description with these disclosures, tags).
 - AI coding assistants helped write the code, tests and docs.
 - The Critter Colony theme's pictures were made with GPT-6.2 Astra image generation; the prompts are in `tools/k9view/fun/img/PROMPTS.md`. Critter Garden (`ui/v2/`) reuses those creatures; its meadow and raincloud were made with FLUX.2-pro on Azure AI Foundry (prompts in `ui/v2/assets/art/`). The Photon theme and the console use no generated images.

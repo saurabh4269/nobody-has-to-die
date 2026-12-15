@@ -1,0 +1,4 @@
+# Only film v2 is tracked. The earlier cut (film v2 of kill -9: The Game) and its files stay local.
+/*
+!/v2/
+!/.gitignore

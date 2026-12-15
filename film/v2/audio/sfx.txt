@@ -1,0 +1,24 @@
+drumroll | 2.6 | tight snare drum roll building, game show, dry studio, no music
+bonk | 0.8 | cartoon bonk on a soft rubber head, comedic, single hit
+thud | 0.6 | soft dull thud of a small plush toy flopping onto grass
+wahwah | 1.8 | sad muted trombone wah wah two notes falling, game show fail
+rain | 2.5 | light gentle rain patter on leaves, soft, close
+aww | 1.6 | small studio audience sympathetic aww, warm
+rewind | 1.0 | cassette tape rewinding fast squeal with wobble, short
+zap | 0.6 | bright cartoon electric zap sparkle, short and cute
+pop | 0.7 | confetti cannon pop with paper flutter, party
+applause | 3.5 | enthusiastic studio audience applause and cheering, game show
+tada | 1.4 | short brass fanfare ta-da, bright, game show win
+sting | 2.2 | short game show theme brass sting with cymbal, title reveal
+boing | 0.6 | springy cartoon boing, bouncy, comedic
+laugh | 2.2 | studio audience laughing warmly, sitcom, short
+ding | 0.6 | bright bell ding, game show correct answer, single
+pff | 0.6 | soft deflating pff of a small cushion, gentle
+round | 1.6 | game show brass stinger for round two, upbeat, short
+pluck | 0.6 | single soft plucked string note, warm
+peel | 1.1 | long sticker peeling off paper, slow vinyl rip, close
+keys | 2.5 | soft mechanical keyboard typing, steady, close, quiet room
+ooh | 1.8 | studio audience ooooh, surprised and scandalised
+cymbal | 1.6 | crash cymbal swell hit, bright
+woo | 2.5 | crowd cheering woo with applause, game show finale
+whoosh | 0.6 | soft paper whoosh, quick swipe

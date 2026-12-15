@@ -1,0 +1,107 @@
+1
+00:00:00,000 --> 00:00:02,730
+Big red button, contestant. Hit it!
+
+2
+00:00:02,720 --> 00:00:03,590
+Oh no.
+
+3
+00:00:03,980 --> 00:00:04,710
+Rewind!
+
+4
+00:00:04,700 --> 00:00:06,530
+Or... here's what you could win!
+
+5
+00:00:07,350 --> 00:00:10,100
+Welcome to... Nobody Has To Die!
+
+6
+00:00:10,150 --> 00:00:15,340
+Something freezes. What do you do? Yeah. You force-quit it.
+
+7
+00:00:15,320 --> 00:00:16,050
+Kill it!
+
+8
+00:00:16,100 --> 00:00:16,830
+It's back.
+
+9
+00:00:16,820 --> 00:00:17,670
+Kill it!
+
+10
+00:00:17,680 --> 00:00:18,350
+Back.
+
+11
+00:00:18,900 --> 00:00:22,950
+Folks, it's on its fourth life! Excuse me.
+
+12
+00:00:24,000 --> 00:00:28,870
+The guy with the life ring? The caretaker. Something dies, he brings it back.
+
+13
+00:00:29,500 --> 00:00:34,010
+So the hammer loses. Don't out-kill the lifeguard. Ask him.
+
+14
+00:00:34,050 --> 00:00:35,900
+Stopped. Nobody got hurt.
+
+15
+00:00:35,950 --> 00:00:44,340
+Round two: Gridlock! Everyone's on hold, waiting on the next guy. And Driver? Juggling. Never answering.
+
+16
+00:00:44,500 --> 00:00:49,590
+The one who looks broken? Almost never the one you fix. Follow the string.
+
+17
+00:00:49,900 --> 00:00:51,310
+Oh, and one more thing.
+
+18
+00:00:52,000 --> 00:00:53,570
+These aren't drawings.
+
+19
+00:00:53,700 --> 00:00:59,790
+Every critter is a real process, on a real QNX system. Same names. Same chain.
+
+20
+00:00:59,800 --> 00:01:10,450
+When Driver flopped? A real process died. And the game left a note. "Nobody had to die here." Rude. Fair... but rude.
+
+21
+00:01:10,600 --> 00:01:15,750
+Okay! Second try. Planner's call is the only one a signal can cut.
+
+22
+00:01:15,800 --> 00:01:19,150
+So. One tap on the shoulder. To Planner.
+
+23
+00:01:19,150 --> 00:01:23,500
+Planner hangs up, the reply ripples back... and ui gets its answer!
+
+24
+00:01:26,750 --> 00:01:31,140
+Five friends. Five alive. One signal. Nobody had to die.
+
+25
+00:01:31,200 --> 00:01:39,270
+Every tempting wrong move? A test that can't win. Eight levels. 98 checks... 98 passes.
+
+26
+00:01:39,750 --> 00:01:45,000
+So next time something freezes at 2 a.m.? Skip the hammer. Follow the string.
+
+27
+00:01:45,400 --> 00:01:50,730
+Nobody Has To Die. Boots right on your laptop. Bring snacks!
