@@ -113,7 +113,8 @@ python3 tools/k9view/k9view.py          # in another terminal, then open http://
 
 Level 3 (Gridlock) in the live view: a blocked message chain, the tempting `kill -9` (LOST), and one
 `SIGUSR1` to the right process (WON). All frames are real game state recorded from QEMU runs;
-more in [`ui/screenshots/`](ui/screenshots/).
+more in [`ui/screenshots/`](ui/screenshots/)
+(re-shoot them headless with `uv run tools/k9view/capture.py`).
 
 | Blocked chain | `kill -9` the driver | One SIGUSR1 to planner |
 |---|---|---|
