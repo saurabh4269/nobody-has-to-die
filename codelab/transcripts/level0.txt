@@ -1,5 +1,5 @@
 k9:/tmp# k9 levels
-  kill -9: The Game  levels
+  Nobody Has To Die  levels
 --------------------------------------------------------------------------
   [ ] 1  The Undying        slm supervision and respawn
   [ ] 2  Domino             slm dependencies: who restarts with whom

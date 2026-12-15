@@ -7,7 +7,7 @@ The film is rendered from `tools/video/edl.json` by `tools/video/render.py`, on 
 - **Console panes.** Each one replays a recorded serial console: `ui/takes/<take>.cast`, recorded by `tests/film_takes.py`. Every character on screen is what the QNX console printed, including the echo of the typed command.
 - **Live-view panes.** The Photon-style page `tools/k9view/index.html` replays frames the guest streamed on its second serial port during the same boot (`ui/takes/<take>.k9t`). The panes share one clock with the console.
 - **Results.** Every NOT YET, LOST and WON comes from `k9 check` reading real system state.
-- **Test card.** It shows the real summary line of the full playthrough (`tests/last-run.txt`, 63/63).
+- **Test card.** It shows the real summary line of the full playthrough (then `tests/last-run.txt`, 63/63 level checks; the current run is `results/test-run.txt`, 98/98 with the edge cases).
 - **Codelab shot.** The generated codelab page, rendered as HTML. Its console blocks come from captured transcripts.
 
 ## Scripted, joined or held (disclose)

@@ -16,7 +16,7 @@ parser.add_argument("scene", help="scene ID, 'list', or 'all'")
 parser.add_argument("--browser", default="chrome", help="installed Playwright browser channel, e.g. chrome or chromium")
 args = parser.parse_args()
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(channel=args.browser)
+    browser = pw.chromium.launch(channel=args.browser, headless=True)
     page = browser.new_page(viewport={"width": 1920, "height": 1080}, device_scale_factor=1, reduced_motion="reduce")
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))

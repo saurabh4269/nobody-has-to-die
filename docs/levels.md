@@ -1,4 +1,4 @@
-# kill -9: level design
+# Nobody Has To Die: level design
 
 Every level follows the same loop: **observe** (`k9 map`, `pidin`, `slog2info`, `/proc`, `/dev/name/local`)
 → **find the dependency** → **change one permitted thing** inside the lab (`/tmp/k9/lab`) →

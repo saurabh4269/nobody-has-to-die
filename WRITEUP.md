@@ -1,12 +1,12 @@
-# kill -9: The Game: write-up (Devpost submission)
+# Nobody Has To Die: write-up (Devpost submission)
 
 Fields follow the Devpost project form. Placeholders in `<angle brackets>` are filled at submission time.
 Nothing here quotes QNX timing or performance (licence rule); the only number about QNX itself is the
 pass count of our own tests.
 
-- **Name:** kill -9: The Game
+- **Name:** Nobody Has To Die
 - **Tagline:** A puzzle game where every piece is a real QNX 8.0 process, and `kill -9` is never the answer.
-- **Repo:** `<GitHub URL>` (MIT)
+- **Repo:** https://github.com/saurabh4269/nobody-has-to-die (MIT)
 - **Video:** `<YouTube URL>` (film v2, `film/kill9-film_v2.mp4`, under 3:00)
 - **Prize tracks to tick:** Best Codelab bonus; Community Choice. Category: `<coordinator's pick; Developer Tooling fits>`.
 
@@ -19,7 +19,7 @@ watch it come back with a new PID, and have to find out why.
 
 ## What it does
 
-kill -9 boots straight into a QNX 8.0 shell in QEMU. Each of its eight levels is a small set of
+Nobody Has To Die boots straight into a QNX 8.0 shell in QEMU. Each of its eight levels is a small set of
 game-owned processes in trouble. You play with the real tools (`pidin`, `slmctl`, `slay`, `kill`,
 `on`, `slog2info`) and the game's `k9` command, which sets up a level, draws the board, gives hints,
 and checks whether you won.
@@ -80,7 +80,7 @@ Simulated (game stand-ins):
   files and procnto `-qt` so pathtrust is on.
 - **Tests:** `tests/test_levels.py` boots the image in QEMU once per level and plays it at the serial
   console like a player: the tempting wrong moves first (each must not win), then the winning moves
-  (each must win). Current result: 63 of 63 checks pass across all 8 levels.
+  (each must win). Current result: 98 of 98 checks pass, 63 across the 8 levels and 35 edge cases (`results/test-run.txt`).
 - **Codelab pipeline:** `tests/capture_codelab.py` types every codelab command into a fresh boot;
   `tools/build_codelab.py` fills the tutorial from those transcripts and fails on any missing step.
 - **Live view:** `k9 stream` writes JSON frames to the second serial port; a Python stdlib server and

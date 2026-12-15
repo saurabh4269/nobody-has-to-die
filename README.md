@@ -1,4 +1,4 @@
-# kill -9: The Game
+# Nobody Has To Die
 
 A puzzle game where every piece on the board is a real QNX process, and every level is won by
 understanding a real QNX 8.0 mechanism instead of killing harder. It boots straight into a QNX 8.0
@@ -14,7 +14,7 @@ It ships with a step-by-step codelab (`codelab/`) that teaches the same mechanis
 
 *The Critter Garden live view, replaying real game state recorded from QEMU. Each creature is a QNX process.*
 
-**The twist:** in a game called kill -9, `kill -9` is never the answer. QNX is built to outlive the
+**The twist:** nobody has to die. `kill -9` is never the answer. QNX is built to outlive the
 kill. You win by finding out who owns a process and who is waiting on whom.
 
 | # | Level | QNX idea |
@@ -75,6 +75,26 @@ qemu-system-x86_64 -cpu max -m 1024 -smp 2 -nographic -no-reboot -kernel build/k
 You land at a `k9:/tmp#` prompt. Type `k9 levels`, then `k9 start 1`. Quit QEMU with `Ctrl-a x`.
 `k9 map` draws the board (one box per process, its state, and arrows for "waiting on"); `k9 hint`
 helps when you are stuck.
+
+Level 1 in one move: `kill -9` the beacon, and the supervisor brings it straight back. This is from
+[`results/readme-run.txt`](results/readme-run.txt); your pids will differ.
+
+```text
+k9:/tmp# kill -9 $(cat /tmp/k9/run/beacon.pid)
+k9:/tmp# k9 map
+
+  kill -9  |  LEVEL 1  The Undying   [slm supervision and respawn]
+  GOAL: Make beacon stop for good, without killing its supervisor.   [ NOT YET ]
+--------------------------------------------------------------------------
+  +- slm ----------+    +- beacon -------+
+  | RECEIVE        |    | RECEIVE        |
+  | pid 45066      |    | pid 73737      |
+  | pri 30         |    | gen 2  pri 10  |
+  +----------------+    +----------------+
+  slm supervises: beacon
+```
+
+Same slm, a new beacon pid, generation 2. Making it stop for good is the puzzle.
 
 ![k9 map in the QNX serial console, level 3: one box per process with its kernel state, arrows for "waiting on"](ui/screenshots/7-console-board-gridlock.png)
 
@@ -142,7 +162,9 @@ python3 tests/test_levels.py build/kill9.ifs
 
 Boots the image in QEMU and plays every level at the serial console like a player would: the
 tempting wrong moves first (each must *not* win), then the winning moves (each must win).
-Last run: 63/63 checks passed across all 8 levels ([`tests/last-run.txt`](tests/last-run.txt)).
+Last run: 98/98 checks passed, 63 across the 8 levels and 35 edge cases (bad input, kill storms, slm's
+restart budget). The output is in [`results/test-run.txt`](results/test-run.txt); [`results/`](results/) has
+the other runs.
 
 ## How it works
 

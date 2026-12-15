@@ -1,5 +1,5 @@
 ###########################################################################
-# kill -9: The Game. QNX SDP 8.0 x86_64 image for QEMU.
+# Nobody Has To Die (kill -9). QNX SDP 8.0 x86_64 image for QEMU.
 # Build (from the project root):  make   (runs mkifs -r $(CURDIR) image/kill9.build build/kill9.ifs)
 # Boot:  qemu-system-x86_64 -cpu max -m 1024 -smp 2 -nographic -no-reboot -kernel build/kill9.ifs
 ###########################################################################
@@ -9,7 +9,7 @@
 }
 
 [+script] .script = {
-    display_msg "kill -9: The Game -- booting QNX"
+    display_msg "Nobody Has To Die -- booting QNX"
     devc-ser8250 -F -b115200 0x3f8,4 &
     waitfor /dev/ser1
     reopen /dev/ser1

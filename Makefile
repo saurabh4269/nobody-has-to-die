@@ -1,4 +1,4 @@
-# kill -9: The Game. Top-level build. Run inside a QNX SDP 8.0 environment (qcc, mkifs on PATH),
+# Nobody Has To Die (kill -9). Top-level build. Run inside a QNX SDP 8.0 environment (qcc, mkifs on PATH),
 # e.g. after: source ~/qnx800/qnxsdp-env.sh
 ARCH ?= x86_64
 IMG  ?= build/kill9.ifs

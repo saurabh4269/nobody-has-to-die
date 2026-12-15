@@ -1,4 +1,4 @@
-/* kill -9: The Game. The player's command, k9.
+/* Nobody Has To Die (kill -9). The player's command, k9.
  *
  *   k9 levels            list the levels
  *   k9 start <n>         set up level n (tears down the previous one)
@@ -540,7 +540,7 @@ static int cmd_map(int table)
 static void cmd_levels(void)
 {
     int cur = current_level();
-    printf("\n  %skill -9: The Game%s  levels\n", C_BOLD, C_RESET);
+    printf("\n  %sNobody Has To Die%s  levels\n", C_BOLD, C_RESET);
     rule();
     for (int i = 0; i < k9_nlevels; i++) {
         const level_t *lv = k9_levels[i];
@@ -630,7 +630,7 @@ static void cmd_intro(void)
            "  | |/ / | | |  ___ | (_) |\n"
            "  |   <| | | | |___| \\__, |\n"
            "  |_|\\_\\_|_|_|        /_/ \n");
-    printf("%s\n  %sThe Game.%s Every piece on the board is a real QNX process.\n", C_RESET, C_BOLD, C_RESET);
+    printf("%s\n  %sNobody Has To Die.%s Every piece on the board is a real QNX process.\n", C_RESET, C_BOLD, C_RESET);
     printf("  You win by understanding the system, not by killing it harder.\n\n");
     printf("  k9 levels    list the levels\n  k9 start 1   begin\n  k9 help      all commands\n\n");
 }
@@ -705,7 +705,7 @@ static int cmd_send(const level_t *lv, int argc, char **argv)
 
 static void usage(void)
 {
-    printf("\n  %skill -9: The Game%s   every piece is a real QNX process.\n\n", C_BOLD, C_RESET);
+    printf("\n  %sNobody Has To Die%s   every piece is a real QNX process.\n\n", C_BOLD, C_RESET);
     printf("  k9 levels         list the levels\n"
            "  k9 start <n>      start level n\n"
            "  k9 brief          the current level's briefing\n"

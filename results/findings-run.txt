@@ -1,0 +1,82 @@
+# The three QEMU findings of docs/findings.md, re-checked.
+# Run on a fresh `git clone --no-local` of commit f7238f7 (2026-12-15), image built with `make` (QNX SDP 8.0 qcc), booted in QEMU x86_64.
+# Made by: the commands shown below, typed at the serial console by a script (tests/qnxplay.py)
+
+=== 1. inherited priority after the reply
+$ pidin -p vault -F "%a %b %N %p %J"
+     pid tid name               prio STATE         
+   36874   1 vault               10r RECEIVE       
+  (rc=0)
+
+$ on -p 40 k9 send vault open
+  k9 send: sending "open" to vault at priority 40 ...
+  vault replied: OPEN. Handled at priority 40.
+  (rc=0)
+
+$ sleep 1; pidin -p vault -F "%a %b %N %p %J"
+     pid tid name               prio STATE         
+   36874   1 vault               10r RECEIVE       
+  (rc=0)
+
+$ tail -2 /tmp/k9/run/vault.log
+[gen 1 pid 36874] request "open" from pid 53257 (sent at priority 40): the kernel says my thread runs at priority 40 (my idle priority: 10)
+[gen 1 pid 36874] replied; the kernel had me at 40 after the reply, so I set myself back to 10
+  (rc=0)
+
+=== 2. /dev/shmem and directories
+$ mkdir /dev/shmem/k9probe
+mkdir: '/dev/shmem/k9probe': Function not implemented
+  (rc=1)
+
+$ mount | grep -E " /tmp |shmem"
+/dev/hd0 on /tmp type qnx6 
+/dev/shmem on /dev/shmem type shmem 
+  (rc=0)
+
+=== 3. slm: stopped vs gave up
+$ slmctl "stop beacon"; sleep 1; slmctl "listall -v" | grep -i -B1 -A4 beacon
+beacon  /proc/boot/beacon  INACTIVE  DEAD         
+  (rc=0)
+
+$ i=0; while [ $i -lt 3000 ]; do kill -9 $(cat /tmp/k9/run/beacon.pid) 2>/dev/null; i=$((i+1)); done; sleep 2; echo beacon gen=$(cat /tmp/k9/run/beacon.gen); pidin -p beacon -F "%a %N" | tail -n +2 | wc -l
+beacon gen=1001
+0
+  (rc=0)
+
+$ slmctl "listall -v" | grep -i -B1 -A4 beacon
+beacon  /proc/boot/beacon  INACTIVE  DEAD         
+  (rc=0)
+
+$ slog2info | grep -i -E "beacon" | tail -4
+... slm low      0  slm: [DEATH] Component 'beacon'
+... slm high      0  slm: Component 'beacon' (pid 12480521) terminated by uncaught signal 9
+... slm low      0  slm: Component 'beacon': Mark inactive (repair stop)
+... slm low      0  slm: [STOP] Component 'beacon'
+  (rc=0)
+
+$ i=0; while [ $i -lt 3000 ]; do kill -9 $(cat /tmp/k9/run/beacon.pid) 2>/dev/null; i=$((i+1)); done; sleep 2; echo beacon gen=$(cat /tmp/k9/run/beacon.gen); pidin -p beacon -F "%a %N" | tail -n +2 | wc -l
+beacon gen=1001
+0
+  (rc=0)
+
+$ slmctl "listall -v" | grep -i beacon
+beacon  /proc/boot/beacon  INACTIVE  DEAD         
+  (rc=0)
+
+$ pidin -p slm -F "%a %N" | tail -n +2 | wc -l
+1
+  (rc=0)
+
+$ k9 check
+  CHECK level 1: The Undying   (reading live system state)
+--------------------------------------------------------------------------
+  [ok] slm is alive (pid 36874, the same one the level started)
+  [ok] no beacon process right now (it was started 1001 times)
+  [..] watching for a respawn for 3 seconds...
+  [ok] still no beacon after 3 seconds
+  [ok] slm itself reports the beacon component as stopped (slmctl inactive)
+  [--] the last beacon did not shut down cleanly (it was killed, not stopped). slm gave up on it rather than being told.
+--------------------------------------------------------------------------
+  RESULT: NOT YET  (k9 hint if you are stuck)
+  (rc=1)
+

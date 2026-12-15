@@ -1,4 +1,4 @@
-# kill -9: The Game. Build with QNX SDP 8.0 qcc.
+# Nobody Has To Die (kill -9). Build with QNX SDP 8.0 qcc.
 #   make            x86_64 (QEMU)          -> build/x86_64/{k9,k9u}
 #   make ARCH=aarch64le                     -> build/aarch64le/{k9,k9u}  (Raspberry Pi 5)
 ARCH    ?= x86_64

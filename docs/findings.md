@@ -2,8 +2,8 @@
 
 Three things we learned from the QNX 8.0 kernel while building the levels. Each one changed a level's
 design. You can repeat each check on the game's own image (`make`, then boot `build/kill9.ifs` as the
-README shows). The output below was copied from a boot of a fresh clone of this repository. Pids will
-differ on your machine.
+README shows). The output below was copied from a boot of a fresh clone of this repository; the
+full log is [`results/findings-run.txt`](../results/findings-run.txt). Pids will differ on your machine.
 
 ## 1. A borrowed (inherited) priority stays after the reply
 

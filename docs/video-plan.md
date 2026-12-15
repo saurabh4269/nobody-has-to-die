@@ -60,7 +60,7 @@ Final shot list (recorded; the cut is defined in `tools/video/edl.json` and the 
 - **Take B `B-gridlock` (beats 4–7):** L3. `k9 map`, `pidin` chain (four REPLY, driver NANOSLEEP), `kill -9` driver, `k9 check` (LOST, `[!!] casualty`), `k9 restart`, `pidin`, `kill -USR1` planner, `k9 check` (WON), `tail -2 planner.log`. Beat 6 is a freeze of this take's LOST frame.
 - **Take C `C-crown-owners-pulses` (beat 8):** L4 `on -p 40 k9 send vault open`, L5 start thermod2 then `slay thermod`, L6 `notify=pulse` + `slmctl "restart alarm"`, each with `k9 check` (WON) and a hold.
 - **Take D `D-ability-untrusted` (beat 8):** L7 `on -u 100:100 -A nonroot,allow,io porter`, L8 `on -A deny,all,inherit,untrusted_exec loader`, each with `k9 check` (WON).
-- **Card (beat 8 end):** the real tail of `tests/last-run.txt` set in a terminal style (the renderer drops any line with a time unit).
+- **Card (beat 8 end):** the real tail of `results/test-run.txt` (`tests/last-run.txt` when film v2 was cut) set in a terminal style (the renderer drops any line with a time unit).
 - **Codelab (beat 9):** the codelab rendered to HTML and scrolled through the Gridlock step, then the Photon-style end card (`tools/video/endcard.html`).
 
 Capture and render (`tools/video/render.py`, run on a burst VM by `tools/video/vm.sh`):

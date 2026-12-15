@@ -1,4 +1,4 @@
-/* kill -9: The Game. Shared definitions for the CLI (k9) and the units (k9u). */
+/* Nobody Has To Die (kill -9). Shared definitions for the CLI (k9) and the units (k9u). */
 #ifndef K9_H
 #define K9_H
 

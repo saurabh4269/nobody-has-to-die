@@ -6,7 +6,7 @@ Inputs (under $IN/video-in, a copy of the repo subset):
   build/takes/<take>.k9t    live-view frames of the same boot, same clock
   tools/k9view/index.html   the live view page (it has a ?replay= mode)
   tools/video/edl.json      the edit list (beats, times, voice-over lines, captions)
-  tests/last-run.txt        the real test summary (for the montage card)
+  results/test-run.txt      the real test summary (for the montage card)
   codelab/kill9-process-puzzles/kill9-process-puzzles.md + img/   (for the codelab shot)
 
 Output ($OUT): kill9-film.mp4, the voice-over takes in both voices, and per-beat clips.
@@ -155,7 +155,7 @@ def still_video(png, dur, out):
 
 
 def tests_card(browser):
-    lines = [l.rstrip() for l in open(f'{IN}/tests/last-run.txt') if l.strip()]
+    lines = [l.rstrip() for l in open(f'{IN}/results/test-run.txt') if l.strip()]
     lines = [l for l in lines if not re.search(r'\b\d+(\.\d+)?\s*(ms|s|sec|seconds)\b', l)]  # never any timing
     tail = lines[-12:]
     html = ('<html><body style="margin:0;background:#1d1f21;color:#c5c8c6;font:30px/1.45 \'Noto Sans Mono\',monospace;'

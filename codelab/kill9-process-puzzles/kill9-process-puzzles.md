@@ -1,5 +1,5 @@
 id: kill9-process-puzzles
-title: kill -9: Learn QNX by Solving Process Puzzles
+title: Nobody Has To Die: Learn QNX by Solving Process Puzzles
 summary: Play a puzzle game whose pieces are real QNX 8.0 processes. Each level teaches one QNX mechanism (slm supervision, message passing, priority inheritance, resource managers, pulses, abilities, pathtrust) and can only be won by understanding it.
 categories: Getting Started, Operating System
 tags: intermediate
@@ -7,17 +7,17 @@ platforms: QEMU
 published: 2026-12-15
 featured: false
 status: published
-authors: kill -9 team
+authors: Nobody Has To Die team
 feedback_link: https://github.com/qnx/codelabs/issues
 
-# kill -9: Learn QNX by Solving Process Puzzles
+# Nobody Has To Die: Learn QNX by Solving Process Puzzles
 
 ## Overview
 Duration: 3:00
 
 Most operating-system tutorials tell you how QNX works. This one makes you *find out*.
 
-**kill -9: The Game** is a puzzle game that runs inside QNX 8.0. Every piece on the board is a real
+**Nobody Has To Die** is a puzzle game that runs inside QNX 8.0. Every piece on the board is a real
 process. Each level starts with a problem you'll want to solve the obvious way, usually with
 `kill -9`. The obvious way doesn't work. To win you have to look at the running system with real
 QNX tools, work out which QNX mechanism is in play, and change the one thing that matters.
@@ -56,8 +56,8 @@ Duration: 8:00
 ### Get the source
 
 ```bash
-git clone https://github.com/<OWNER>/kill9.git    # the project's public repository
-cd kill9
+git clone https://github.com/saurabh4269/nobody-has-to-die.git    # the project's public repository
+cd nobody-has-to-die
 ```
 
 ### Build with the SDP
@@ -102,7 +102,7 @@ name and thread state:
 
 ```console
 k9:/tmp# k9 levels
-  kill -9: The Game  levels
+  Nobody Has To Die  levels
 --------------------------------------------------------------------------
   [ ] 1  The Undying        slm supervision and respawn
   [ ] 2  Domino             slm dependencies: who restarts with whom

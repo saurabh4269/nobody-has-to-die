@@ -1,4 +1,7 @@
-# Full run of tests/test_levels.py (8 levels + edge cases) on build/kill9.ifs, built from a fresh `git clone --no-local` of commit ed2032c, 2026-12-15 21:51 IST. image/, tests/ and the Makefile are unchanged since ed2032c; src/ differs only in one comment in levels.c.
+# Full test suite: 8 levels (63 checks) + edge cases (35 checks).
+# Run on a fresh `git clone --no-local` of commit f7238f7 (2026-12-15), image built with `make` (QNX SDP 8.0 qcc), booted in QEMU x86_64.
+# Made by: python3 tests/test_levels.py build/kill9.ifs
+
 == level 1
   [PASS] L1 starts and shows its briefing
   [PASS] L1: doing nothing does not win
@@ -73,6 +76,11 @@
 == edge cases
   [PASS] edge: k9 check with no level running says so (exit 2)
   [PASS] edge: an unknown command is named as unknown, even with no level (exit 2)
+  [PASS] edge: `k9` prints the command list
+  [PASS] edge: `k9 help` prints the command list
+  [PASS] edge: k9 intro prints the welcome
+  [PASS] edge: k9 map with no level running says so (exit 2)
+  [PASS] edge: k9 stop with no level running is harmless
   [PASS] edge: k9 start abc is refused as not a level number
   [PASS] edge: k9 start 3x is refused as not a level number
   [PASS] edge: k9 start -1 is refused as not a level number
@@ -82,6 +90,9 @@
   [PASS] edge: k9 start with no number prints usage
   [PASS] edge: a damaged level file reads as "no level running"
   [PASS] edge: k9 start 1 works after the damaged state
+  [PASS] edge: k9 brief repeats the briefing
+  [PASS] edge: k9 map -t is the same as --table
+  [PASS] edge: k9 send with no unit prints usage
   [PASS] edge: k9 send nosuch is refused (not a unit of this level)
   [PASS] edge: k9 send ../../etc/passwd is refused (not a unit of this level)
   [PASS] edge: k9 predict on a level without predictions is refused
@@ -91,8 +102,12 @@
   [PASS] edge: slm itself survived the kill storm (same pid)
   [PASS] edge: the kill storm does not win
   [PASS] edge: the level is still winnable after the storm (slmctl "stop beacon")
+  [PASS] edge: 3000 kills exhaust slm's restart budget (slmctl: beacon INACTIVE)
+  [PASS] edge: slm itself is still alive after giving up (same pid)
+  [PASS] edge: slm giving up is not a win: k9 check says NOT YET and names why
+  [PASS] edge: k9 restart brings beacon back after slm gave up (gen 1)
   [PASS] edge: k9 predict with an unknown unit is refused
   [PASS] edge: ...and no prediction was recorded
   [PASS] edge: k9 stream to a path that cannot be opened fails cleanly
 
-86/86 checks passed  (console log: build/test-console.log)
+98/98 checks passed  (console log: build/test-console.log)
