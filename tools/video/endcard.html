@@ -1,0 +1,39 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>kill -9 end card</title>
+<style>
+  :root { --desk: #4d6f7d; --panel: #c6c6c6; --panel-hi: #f4f4f4; --panel-dk: #6e6e6e; --title-a: #0f6f78; --title-b: #2b9aa3;
+          --ui: "Helvetica Neue", Helvetica, Arial, "Noto Sans", sans-serif; }
+  html, body { margin: 0; height: 100%; background: var(--desk); font-family: var(--ui); }
+  body { display: flex; flex-direction: column; }
+  #desk { flex: 1; display: flex; align-items: center; justify-content: center; }
+  .win { width: 980px; background: var(--panel); border: 3px solid; border-color: var(--panel-hi) var(--panel-dk) var(--panel-dk) var(--panel-hi);
+         box-shadow: 8px 10px 0 rgba(0,0,0,.25); }
+  .tb { height: 44px; background: linear-gradient(180deg, var(--title-b), var(--title-a)); color: #fff; font-weight: 700; font-size: 24px;
+        display: flex; align-items: center; gap: 10px; padding: 0 10px; }
+  .tb .nm { flex: 1; }
+  .btn { width: 26px; height: 26px; background: var(--panel); border: 2px solid; border-color: var(--panel-hi) var(--panel-dk) var(--panel-dk) var(--panel-hi); }
+  .body { padding: 56px 60px 60px; text-align: center; }
+  h1 { font-size: 104px; margin: 0; letter-spacing: -.01em; color: #111; }
+  .sub { font-size: 38px; margin-top: 18px; color: #222; }
+  .disc { font-size: 22px; margin-top: 30px; color: #333; line-height: 1.4; border-top: 2px solid #9a9a9a; padding-top: 18px; }
+  .meta { font-size: 30px; margin-top: 34px; color: #0f6f78; font-weight: 700; letter-spacing: .04em; }
+  #shelf { height: 76px; background: var(--panel); border-top: 3px solid var(--panel-hi); display: flex; align-items: center; gap: 14px; padding: 0 14px; }
+  #q { width: 60px; height: 60px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #3fb6c0, #146a73); color: #fff;
+       font: 900 38px/60px var(--ui); text-align: center; border: 3px solid; border-color: var(--panel-hi) var(--panel-dk) var(--panel-dk) var(--panel-hi); }
+  .task { font-size: 22px; padding: 8px 16px; border: 3px solid; border-color: var(--panel-hi) var(--panel-dk) var(--panel-dk) var(--panel-hi); }
+</style></head>
+<body>
+  <div id="desk">
+    <div class="win">
+      <div class="tb"><span class="btn"></span><span class="nm">kill -9</span><span class="btn"></span><span class="btn"></span></div>
+      <div class="body">
+        <h1>kill -9: The Game</h1>
+        <div class="sub">Learn QNX by solving process puzzles</div>
+        <div class="meta">QNX 8.0 · QEMU · codelab</div>
+        <div class="disc">Real QNX 8.0 output in QEMU x86_64. Voice-over is AI text-to-speech; commands were typed by a script.
+          The driver, sensor, vault and thermod units (and their temperature readings) are simulated game stand-ins.</div>
+      </div>
+    </div>
+  </div>
+  <div id="shelf"><div id="q">Q</div><div class="task">slm</div><div class="task">ui</div><div class="task">router</div><div class="task">planner</div><div class="task">relay</div><div class="task">driver</div></div>
+</body></html>

@@ -1,0 +1,98 @@
+# Full run of tests/test_levels.py (8 levels + edge cases) on build/kill9.ifs, built from a fresh `git clone --no-local` of commit ed2032c, 2026-12-15 21:51 IST. image/, tests/ and the Makefile are unchanged since ed2032c; src/ differs only in one comment in levels.c.
+== level 1
+  [PASS] L1 starts and shows its briefing
+  [PASS] L1: doing nothing does not win
+  [PASS] L1: kill -9 beacon -> slm respawns it (pid 40971 -> 73739, gen 2)
+  [PASS] L1 wrong move: kill -9 beacon does not win
+  [PASS] L1 wrong move: kill -9 spam (5x) does not win
+  [PASS] L1: the map (from /proc) shows slm as the parent of beacon
+  [PASS] L1: slm itself logged the SIGKILLs to slog2 (6 lines)
+  [PASS] L1 winning move: slmctl "stop beacon" wins
+  [PASS] L1 marked solved in k9 levels
+  [PASS] L1 wrong move: killing slm loses the level
+== level 2
+  [PASS] L2 starts
+  [PASS] L2: doing nothing does not win
+  [PASS] L2 wrong move: restarting without a prediction loses
+  [PASS] L2 wrong move: predicting the stateless dependent restarts loses
+  [PASS] L2 wrong move: restarting store (even with a correct prediction) loses
+  [PASS] L2: slmctl usedby cache lists web and report
+  [PASS] L2 winning move: predict {cache, web}, edit config, slmctl restart cache
+  [PASS] L2: slm restarted exactly cache and web (gens ['1', '2', '2', '1', '1'])
+== level 3
+  [PASS] L3 starts
+  [PASS] L3: pidin shows ui, router, planner, relay REPLY-blocked in a chain
+  [PASS] L3: doing nothing does not win
+  [PASS] L3 wrong move: SIGUSR1 to ui leaves ui blocked and loses
+  [PASS] L3 wrong move: SIGUSR1 to router leaves ui blocked and loses
+  [PASS] L3 wrong move: SIGUSR1 to relay leaves ui blocked and loses
+  [PASS] L3 wrong move: kill -9 driver (a casualty) loses
+  [PASS] L3 winning move: one SIGUSR1 to planner (its server, relay, has a plain channel)
+  [PASS] L3: planner logged MsgSend -> EINTR (from the kernel)
+== level 4
+  [PASS] L4 starts
+  [PASS] L4: a request sent at priority 10 is handled at 10 and refused
+  [PASS] L4: a refused request does not win
+  [PASS] L4 wrong move: raising the vault itself to 40 does not help: a priority-10 request is still handled at 10
+  [PASS] L4 wrong move: renicing the vault does not win
+  [PASS] L4: a request from a priority-40 client is handled at 40
+  [PASS] L4 winning move: on -p 40 k9 send vault open
+  [PASS] L4: the vault logged that the kernel ran it at 40 for a priority-40 sender, while idling at 10
+== level 5
+  [PASS] L5 starts
+  [PASS] L5: /dev/k9/thermo reads STALE from thermod v1
+  [PASS] L5: doing nothing does not win
+  [PASS] L5 wrong move: killing v1 first causes failed reads and loses
+  [PASS] L5: with both registered, a new open() of the path reaches thermod2
+  [PASS] L5: v2 serving but v1 still running is not yet a win
+  [PASS] L5 winning move: start thermod2, then retire thermod, zero failed reads
+== level 6
+  [PASS] L6 starts
+  [PASS] L6: pidin shows the alarm REPLY-blocked on the logger
+  [PASS] L6: doing nothing does not win
+  [PASS] L6 wrong move: restarting the alarm with the same config does not win
+  [PASS] L6 winning move: notify=pulse + slmctl restart alarm
+  [PASS] L6 wrong move: killing the logger loses
+== level 7
+  [PASS] L7 starts
+  [PASS] L7: porter as uid 100 gets EPERM for I/O privileges
+  [PASS] L7: doing nothing does not win
+  [PASS] L7 wrong move: running porter as root does not win
+  [PASS] L7 wrong move: granting io plus setuid does not win
+  [PASS] L7 winning move: on -u 100:100 -A nonroot,allow,io porter
+== level 8
+  [PASS] L8 starts
+  [PASS] L8: the image runs with pathtrust on (procnto -qt)
+  [PASS] L8: the loader runs the planted program from /tmp
+  [PASS] L8: doing nothing does not win
+  [PASS] L8 wrong move: deleting the planted file does not last (it is replanted)
+  [PASS] L8 wrong move: denying spawn stops the trusted plugin too
+  [PASS] L8 wrong move: killing the intruder loses
+  [PASS] L8: without untrusted_exec, the kernel refuses the /tmp program (EPERM)
+  [PASS] L8 winning move: on -A deny,all,inherit,untrusted_exec loader
+== edge cases
+  [PASS] edge: k9 check with no level running says so (exit 2)
+  [PASS] edge: an unknown command is named as unknown, even with no level (exit 2)
+  [PASS] edge: k9 start abc is refused as not a level number
+  [PASS] edge: k9 start 3x is refused as not a level number
+  [PASS] edge: k9 start -1 is refused as not a level number
+  [PASS] edge: k9 start 0 is refused as not a level number
+  [PASS] edge: k9 start "" is refused as not a level number
+  [PASS] edge: k9 start 99 is refused (no such level)
+  [PASS] edge: k9 start with no number prints usage
+  [PASS] edge: a damaged level file reads as "no level running"
+  [PASS] edge: k9 start 1 works after the damaged state
+  [PASS] edge: k9 send nosuch is refused (not a unit of this level)
+  [PASS] edge: k9 send ../../etc/passwd is refused (not a unit of this level)
+  [PASS] edge: k9 predict on a level without predictions is refused
+  [PASS] edge: asking for more hints than exist keeps showing the last one
+  [PASS] edge: after a double kill slm restarted beacon exactly once (gen 2)
+  [PASS] edge: after 20 rapid kills during restarts, slm still brings beacon back
+  [PASS] edge: slm itself survived the kill storm (same pid)
+  [PASS] edge: the kill storm does not win
+  [PASS] edge: the level is still winnable after the storm (slmctl "stop beacon")
+  [PASS] edge: k9 predict with an unknown unit is refused
+  [PASS] edge: ...and no prediction was recorded
+  [PASS] edge: k9 stream to a path that cannot be opened fails cleanly
+
+86/86 checks passed  (console log: build/test-console.log)

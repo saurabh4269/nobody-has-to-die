@@ -1,0 +1,160 @@
+###########################################################################
+# kill -9: The Game. QNX SDP 8.0 x86_64 image for QEMU.
+# Build (from the project root):  make   (runs mkifs -r $(CURDIR) image/kill9.build build/kill9.ifs)
+# Boot:  qemu-system-x86_64 -cpu max -m 1024 -smp 2 -nographic -no-reboot -kernel build/kill9.ifs
+###########################################################################
+[virtual=x86_64,multiboot] .bootstrap = {
+    startup-x86 -D 8250.3f8.115200
+    PATH=/proc/boot:/bin LD_LIBRARY_PATH=/proc/boot procnto-smp-instr -v -qt
+}
+
+[+script] .script = {
+    display_msg "kill -9: The Game -- booting QNX"
+    devc-ser8250 -F -b115200 0x3f8,4 &
+    waitfor /dev/ser1
+    reopen /dev/ser1
+    pipe &
+    waitfor /dev/pipe
+    slogger2 &
+    waitfor /dev/slog2
+    # /tmp: a small RAM disk with a real filesystem (/dev/shmem has no directories)
+    devb-ram ram capacity=16384 blk cache=256k &
+    waitfor /dev/hd0
+    mkqnx6fs -q /dev/hd0
+    mount -t qnx6 -o sync=ignore /dev/hd0 /tmp
+    # Live view (optional): if QEMU has a second serial port, stream the game state on it.
+    devc-ser8250 -b115200 -u2 0x2f8,3 &
+    ksh -c "waitfor /dev/ser2 2 2>/dev/null && exec k9 stream /dev/ser2" &
+    [+session] ksh -l &
+}
+
+###########################################################################
+# Shared libraries
+###########################################################################
+/usr/lib/ldqnx-64.so.2=ldqnx-64.so.2
+libc.so.6
+libgcc_s.so.1
+libm.so.3
+libz.so.2
+libsecpol.so.1
+libslog2.so.1
+libslog2parse.so.1
+libexpat.so.2
+libqh.so.1
+libfsnotify.so.1
+libcam.so.2
+libfsshared.so.1
+io-blk.so
+cam-disk.so
+fs-qnx6.so
+
+###########################################################################
+# System programs (all from the SDP 8.0 target tree)
+###########################################################################
+devc-ser8250
+pipe
+slogger2
+slog2info
+ksh
+pidin
+slm
+slmctl
+slay
+kill
+on
+use
+waitfor
+toybox
+devb-ram
+mkqnx6fs
+mount
+
+###########################################################################
+# The game
+###########################################################################
+k9=build/x86_64/k9
+k9u=build/x86_64/k9u
+/usr/share/k9/undying/slm.xml=assets/undying/slm.xml
+/usr/share/k9/domino/slm.xml=assets/domino/slm.xml
+/usr/share/k9/domino/cache.conf=assets/domino/cache.conf
+/usr/share/k9/pulses/slm.xml=assets/pulses/slm.xml
+/usr/share/k9/pulses/alarm.conf=assets/pulses/alarm.conf
+/usr/share/k9/ability/slm.xml=assets/ability/slm.xml
+/usr/share/k9/untrusted/slm.xml=assets/untrusted/slm.xml
+
+# Units: one binary, linked under each unit's name so pidin shows the name.
+[type=link] /proc/boot/beacon=/proc/boot/k9u
+[type=link] /proc/boot/store=/proc/boot/k9u
+[type=link] /proc/boot/cache=/proc/boot/k9u
+[type=link] /proc/boot/web=/proc/boot/k9u
+[type=link] /proc/boot/report=/proc/boot/k9u
+[type=link] /proc/boot/audit=/proc/boot/k9u
+[type=link] /proc/boot/ui=/proc/boot/k9u
+[type=link] /proc/boot/router=/proc/boot/k9u
+[type=link] /proc/boot/planner=/proc/boot/k9u
+[type=link] /proc/boot/relay=/proc/boot/k9u
+[type=link] /proc/boot/driver=/proc/boot/k9u
+[type=link] /proc/boot/vault=/proc/boot/k9u
+[type=link] /proc/boot/thermod=/proc/boot/k9u
+[type=link] /proc/boot/thermod2=/proc/boot/k9u
+[type=link] /proc/boot/display=/proc/boot/k9u
+[type=link] /proc/boot/sensor=/proc/boot/k9u
+[type=link] /proc/boot/alarm=/proc/boot/k9u
+[type=link] /proc/boot/logger=/proc/boot/k9u
+[type=link] /proc/boot/porter=/proc/boot/k9u
+[type=link] /proc/boot/loader=/proc/boot/k9u
+[type=link] /proc/boot/indexer=/proc/boot/k9u
+[type=link] /proc/boot/intruder=/proc/boot/k9u
+
+###########################################################################
+# Shell environment
+###########################################################################
+/etc/profile = {
+export PATH=/proc/boot:/bin
+export HOME=/tmp
+export TERM=xterm
+export PS1='k9:$PWD# '
+cd /tmp
+k9 intro
+}
+
+[type=link] /bin/sh=/proc/boot/ksh
+[type=link] /bin/ls=/proc/boot/toybox
+[type=link] /bin/cat=/proc/boot/toybox
+[type=link] /bin/sleep=/proc/boot/toybox
+[type=link] /bin/echo=/proc/boot/toybox
+[type=link] /bin/ln=/proc/boot/toybox
+[type=link] /bin/mkdir=/proc/boot/toybox
+[type=link] /bin/uname=/proc/boot/toybox
+[type=link] /bin/head=/proc/boot/toybox
+[type=link] /bin/tail=/proc/boot/toybox
+[type=link] /bin/grep=/proc/boot/toybox
+[type=link] /bin/sed=/proc/boot/toybox
+[type=link] /bin/wc=/proc/boot/toybox
+[type=link] /bin/tr=/proc/boot/toybox
+[type=link] /bin/rm=/proc/boot/toybox
+[type=link] /bin/cp=/proc/boot/toybox
+[type=link] /bin/mv=/proc/boot/toybox
+[type=link] /bin/touch=/proc/boot/toybox
+[type=link] /bin/cut=/proc/boot/toybox
+[type=link] /bin/sort=/proc/boot/toybox
+[type=link] /bin/date=/proc/boot/toybox
+[type=link] /bin/env=/proc/boot/toybox
+[type=link] /bin/true=/proc/boot/toybox
+[type=link] /bin/false=/proc/boot/toybox
+[type=link] /bin/basename=/proc/boot/toybox
+[type=link] /bin/dirname=/proc/boot/toybox
+[type=link] /bin/printf=/proc/boot/toybox
+[type=link] /bin/seq=/proc/boot/toybox
+[type=link] /bin/tee=/proc/boot/toybox
+[type=link] /bin/xargs=/proc/boot/toybox
+[type=link] /bin/od=/proc/boot/toybox
+[type=link] /bin/hexdump=/proc/boot/toybox
+[type=link] /bin/diff=/proc/boot/toybox
+[type=link] /bin/stat=/proc/boot/toybox
+[type=link] /bin/test=/proc/boot/toybox
+[type=link] /bin/more=/proc/boot/toybox
+
+[type=link] /bin/which=/proc/boot/toybox
+[type=link] /bin/yes=/proc/boot/toybox
+[type=link] /bin/timeout=/proc/boot/toybox

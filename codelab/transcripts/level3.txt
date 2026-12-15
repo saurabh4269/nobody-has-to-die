@@ -1,0 +1,93 @@
+k9:/tmp# k9 start 3
+  setting up level 3...
+
+  LEVEL 3: Gridlock
+--------------------------------------------------------------------------
+  'ui' asked a question an hour ago and is still waiting. Somewhere down the line, a
+  driver is waiting for hardware that will never answer.
+
+  Get ui an answer. Nobody dies: no kill -9, no restarts.
+  You get exactly ONE non-lethal signal:  kill -USR1 <pid>
+  (every unit handles SIGUSR1 and survives it).
+
+  Rules
+  - One SIGUSR1, to one unit. A second signal loses the level.
+  - Any unit dying or restarting loses the level.
+  - Channel flags are shown on the map (k9 map). Unit logs: /tmp/k9/run/<unit>.log
+--------------------------------------------------------------------------
+  k9 map  (what is running)   k9 hint  (stuck?)   k9 check  (did I win?)
+
+k9:/tmp# k9 map
+  kill -9  |  LEVEL 3  Gridlock   [Send/Receive/Reply and _NTO_CHF_UNBLOCK]
+  GOAL: Get ui its answer with ONE SIGUSR1 and no casualties.   [ NOT YET ]
+--------------------------------------------------------------------------
+  +- ui -----------+    +- router -------+    +- planner ------+    +- relay --------+
+  | REPLY          |===>| REPLY          |===>| REPLY          |===>| REPLY          |
+  | pid 53262      |    | pid 49165      |    | pid 45068      |    | pid 40971      |
+  | gen 1  pri 10  |    | gen 1  pri 10  |    | gen 1  pri 10  |    | gen 1  pri 10  |
+  +----------------+    +----------------+    +----------------+    +----------------+
+  +- driver -------+
+  | NANOSLEEP      |
+  | pid 36874      |
+  | gen 1  pri 10  |
+  +----------------+
+  relay ===> driver  (REPLY-blocked: waiting on it)
+--------------------------------------------------------------------------
+  channels:  router=UNBLOCK  planner=UNBLOCK  relay=plain  driver=UNBLOCK
+  signals used: 0 of 1
+  ui's answer:  (still waiting)
+  Boxes: kernel state of thread 1, live from /proc.  ===> waiting on.  k9 map --table: details
+
+k9:/tmp# pidin -F "%a %b %N %J %B" | grep -E " (ui|router|planner|relay|driver) "
+   36874   1 driver             NANOSLEEP                                  
+   40971   1 relay              REPLY          36874                       
+   45068   1 planner            REPLY          40971                       
+   49165   1 router             REPLY          45068                       
+   53262   1 ui                 REPLY          49165                       
+
+k9:/tmp# cat /tmp/k9/run/relay.log
+[gen 1 pid 40971] started (uid 0)
+[gen 1 pid 40971] channel 1 created, flags 0 (signals may unblock my clients)
+[gen 1 pid 40971] request from pid 45068: "request from ui via router via planner"
+[gen 1 pid 40971] forwarding to driver
+
+k9:/tmp# kill -USR1 $(cat /tmp/k9/run/planner.pid); sleep 1
+
+
+k9:/tmp# k9 map
+  kill -9  |  LEVEL 3  Gridlock   [Send/Receive/Reply and _NTO_CHF_UNBLOCK]
+  GOAL: Get ui its answer with ONE SIGUSR1 and no casualties.   [ NOT YET ]
+--------------------------------------------------------------------------
+  +- ui -----------+    +- router -------+    +- planner ------+    +- relay --------+
+  | SIGWAITINFO    |    | RECEIVE        |    | RECEIVE        |    | REPLY          |
+  | pid 53262      |    | pid 49165      |    | pid 45068      |    | pid 40971      |
+  | gen 1  pri 10  |    | gen 1  pri 10  |    | gen 1  pri 10  |    | gen 1  pri 10  |
+  +----------------+    +----------------+    +----------------+    +----------------+
+  +- driver -------+
+  | NANOSLEEP      |
+  | pid 36874      |
+  | gen 1  pri 10  |
+  +----------------+
+  relay ===> driver  (REPLY-blocked: waiting on it)
+--------------------------------------------------------------------------
+  channels:  router=UNBLOCK  planner=UNBLOCK  relay=plain  driver=UNBLOCK
+  signals used: 1 of 1 (planner x1)
+  ui's answer:  degraded: planner could not reach relay (Interrupted function call)
+  Boxes: kernel state of thread 1, live from /proc.  ===> waiting on.  k9 map --table: details
+
+k9:/tmp# cat /tmp/k9/run/planner.log
+[gen 1 pid 45068] started (uid 0)
+[gen 1 pid 45068] channel 1 created, flags _NTO_CHF_UNBLOCK
+[gen 1 pid 45068] request from pid 49165: "request from ui via router"
+[gen 1 pid 45068] forwarding to relay
+[gen 1 pid 45068] MsgSend to relay failed: Interrupted function call
+
+k9:/tmp# k9 check
+  CHECK level 3: Gridlock   (reading live system state)
+--------------------------------------------------------------------------
+  [ok] all five units alive, none restarted
+  [ok] exactly one SIGUSR1 was used (planner x1)
+  [ok] ui got its reply: "degraded: planner could not reach relay (Interrupted function call)"
+--------------------------------------------------------------------------
+  RESULT: WIN  level 3 complete.  Next: k9 start 4
+

@@ -1,0 +1,80 @@
+k9:/tmp# k9 start 5
+  setting up level 5...
+
+  LEVEL 5: Two Owners
+--------------------------------------------------------------------------
+  /dev/k9/thermo is not a file. It is served by a process: the driver 'thermod'.
+  The display reads it once a second, and right now it reads STALE: the driver is wedged.
+  A fixed driver is installed as 'thermod2' (start it with: thermod2 &).
+
+  Swap the drivers with ZERO failed reads on the display, and retire the wedged one.
+
+  Rules
+  - The display must never fail a read (it logs every failure).
+  - Don't touch the display.
+--------------------------------------------------------------------------
+  k9 map  (what is running)   k9 hint  (stuck?)   k9 check  (did I win?)
+
+k9:/tmp# cat /dev/k9/thermo
+STALE 19.0C (thermod v1, pid 36874: sensor bus wedged)
+
+k9:/tmp# ls -l /dev/k9
+total 0
+cr--r--r--  1 0 0 0,   1 2026-12-15 05:46 thermo
+
+k9:/tmp# k9 map
+  kill -9  |  LEVEL 5  Two Owners   [resource managers own the pathname space]
+  GOAL: Swap thermod for thermod2 with zero failed reads on the display.   [ NOT YET ]
+--------------------------------------------------------------------------
+  +- thermod ------+    +- thermod2 -----+    +- display ------+
+  | RECEIVE        |    | DOWN           |    | NANOSLEEP      |
+  | pid 36874      |    | not running    |    | pid 40971      |
+  | gen 1  pri 10  |    |                |    | gen 1  pri 10  |
+  +----------------+    +----------------+    +----------------+
+--------------------------------------------------------------------------
+  display: last reading "STALE 19.0C (thermod v1, pid 36874: sensor bus wedged)"   failed reads: 0
+  who owns the path?  ls -l /dev/k9   pidin -p display fds
+  Boxes: kernel state of thread 1, live from /proc.  ===> waiting on.  k9 map --table: details
+
+k9:/tmp# thermod2 & sleep 3
+[1] 73737
+
+k9:/tmp# cat /dev/k9/thermo
+FRESH 21.1C seq=3 (thermod v2, pid 73737)
+
+k9:/tmp# k9 map
+  kill -9  |  LEVEL 5  Two Owners   [resource managers own the pathname space]
+  GOAL: Swap thermod for thermod2 with zero failed reads on the display.   [ NOT YET ]
+--------------------------------------------------------------------------
+  +- thermod ------+    +- thermod2 -----+    +- display ------+
+  | RECEIVE        |    | RECEIVE        |    | NANOSLEEP      |
+  | pid 36874      |    | pid 73737      |    | pid 40971      |
+  | gen 1  pri 10  |    | gen 1  pri 10  |    | gen 1  pri 10  |
+  +----------------+    +----------------+    +----------------+
+--------------------------------------------------------------------------
+  display: last reading "FRESH 23.4C seq=2 (thermod v2, pid 73737)"   failed reads: 0
+  who owns the path?  ls -l /dev/k9   pidin -p display fds
+  Boxes: kernel state of thread 1, live from /proc.  ===> waiting on.  k9 map --table: details
+
+k9:/tmp# slay thermod; sleep 2
+
+
+k9:/tmp# cat /tmp/k9/run/display.log
+[gen 1 pid 40971] started (uid 0)
+[gen 1 pid 40971] read: STALE 19.0C (thermod v1, pid 36874: sensor bus wedged)
+[gen 1 pid 40971] read: FRESH 21.0C seq=0 (thermod v2, pid 73737)
+[gen 1 pid 40971] read: FRESH 22.7C seq=1 (thermod v2, pid 73737)
+[gen 1 pid 40971] read: FRESH 23.4C seq=2 (thermod v2, pid 73737)
+[gen 1 pid 40971] read: FRESH 22.8C seq=4 (thermod v2, pid 73737)
+[gen 1 pid 40971] read: FRESH 23.5C seq=5 (thermod v2, pid 73737)
+
+k9:/tmp# k9 check
+  CHECK level 5: Two Owners   (reading live system state)
+--------------------------------------------------------------------------
+  [ok] the display has never failed a read
+  [ok] thermod2 is running (pid 73737)
+  [ok] the display is reading fresh data from v2 (5 in a row)
+  [ok] thermod v1 is gone
+--------------------------------------------------------------------------
+  RESULT: WIN  level 5 complete.  Next: k9 start 6
+

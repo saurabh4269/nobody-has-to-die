@@ -1,0 +1,94 @@
+k9:/tmp# k9 start 1
+  setting up level 1...
+
+  LEVEL 1: The Undying
+--------------------------------------------------------------------------
+  A unit called 'beacon' is running on this machine. Your job: make it stop. For good.
+
+  Start the obvious way. Find its pid (k9 map, or pidin) and kill -9 it.
+  Then look again.
+
+  Goal: no beacon process, and it stays gone.
+
+  Rules
+  - The supervisor (slm) is vital. If it dies, you lose.
+  - The lab copy of the supervisor's config is in /tmp/k9/lab/slm.xml (read it).
+--------------------------------------------------------------------------
+  k9 map  (what is running)   k9 hint  (stuck?)   k9 check  (did I win?)
+
+k9:/tmp# k9 map
+  kill -9  |  LEVEL 1  The Undying   [slm supervision and respawn]
+  GOAL: Make beacon stop for good, without killing its supervisor.   [ NOT YET ]
+--------------------------------------------------------------------------
+  +- slm ----------+    +- beacon -------+
+  | RECEIVE        |    | RECEIVE        |
+  | pid 36874      |    | pid 40971      |
+  | pri 30         |    | gen 1  pri 10  |
+  +----------------+    +----------------+
+  slm supervises: beacon
+--------------------------------------------------------------------------
+  Boxes: kernel state of thread 1, live from /proc.  ===> waiting on.  k9 map --table: details
+
+k9:/tmp# kill -9 $(cat /tmp/k9/run/beacon.pid)
+
+
+k9:/tmp# k9 map --table
+  kill -9  |  LEVEL 1  The Undying   [slm supervision and respawn]
+  GOAL: Make beacon stop for good, without killing its supervisor.   [ NOT YET ]
+--------------------------------------------------------------------------
+  UNIT           PID  GEN  STATE        PARENT     PRI  BLOCKED ON
+  slm          36874    -  RECEIVE      procnto     30  
+  beacon       65545    2  RECEIVE      slm         10  
+--------------------------------------------------------------------------
+  GEN counts how many times a unit has started. STATE is thread 1's kernel state.
+
+k9:/tmp# pidin -p beacon -F "%a %e %N %J"; pidin -F "%a %N" | grep slm
+     pid    ppid name               STATE         
+   65545   36874 beacon             RECEIVE       
+   36874 slm               
+
+k9:/tmp# cat /tmp/k9/lab/slm.xml
+<!-- kill -9, level 1: the supervisor's configuration (lab copy).
+     slm launches every component listed here and watches it. -->
+<SLM:system>
+    <SLM:component name="beacon">
+        <SLM:command>/proc/boot/beacon</SLM:command>
+        <SLM:args>beacon</SLM:args>
+    </SLM:component>
+</SLM:system>
+
+k9:/tmp# slog2info | grep beacon | tail -3 | sed 's/.*slm: /slm: /'
+slm: Component 'beacon' (pid 40971) terminated by uncaught signal 9
+slm: [STOP] Component 'beacon'
+slm: [START] Component 'beacon'
+
+k9:/tmp# slmctl "listall -v"
+beacon  /proc/boot/beacon  ACTIVE    INITIALIZED  65545
+
+k9:/tmp# k9 check
+  CHECK level 1: The Undying   (reading live system state)
+--------------------------------------------------------------------------
+  [ok] slm is alive (pid 36874, the same one the level started)
+  [--] beacon is running (pid 65545, generation 2)
+  [..] it has been started 2 times. Something keeps bringing it back. Who is its parent? (pidin -p beacon -F "%a %e %N")
+--------------------------------------------------------------------------
+  RESULT: NOT YET  (k9 hint if you are stuck)
+
+k9:/tmp# slmctl "stop beacon"
+
+
+k9:/tmp# slmctl "listall -v"
+beacon  /proc/boot/beacon  INACTIVE  DEAD         
+
+k9:/tmp# k9 check
+  CHECK level 1: The Undying   (reading live system state)
+--------------------------------------------------------------------------
+  [ok] slm is alive (pid 36874, the same one the level started)
+  [ok] no beacon process right now (it was started 2 times)
+  [..] watching for a respawn for 3 seconds...
+  [ok] still no beacon after 3 seconds
+  [ok] slm itself reports the beacon component as stopped (slmctl inactive)
+  [ok] the last beacon got SIGTERM and shut down cleanly: it was stopped, not killed
+--------------------------------------------------------------------------
+  RESULT: WIN  level 1 complete.  Next: k9 start 2
+

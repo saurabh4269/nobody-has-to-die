@@ -1,0 +1,124 @@
+k9:/tmp# k9 start 2
+  setting up level 2...
+
+  LEVEL 2: Domino
+--------------------------------------------------------------------------
+  Five units run under slm: store, cache, web, report, audit. The cache is running an old
+  config (v1). Get it onto v2, and touch as little as possible.
+
+  The catch: before you change anything, write down which units you expect to restart:
+      k9 predict cache ...
+  Then make the change. The level is won only if reality matches your prediction.
+
+  Rules
+  - Edit /tmp/k9/lab/cache.conf (the cache reads it when it starts).
+  - store and audit must keep running untouched.
+  - slm is vital.
+--------------------------------------------------------------------------
+  k9 map  (what is running)   k9 hint  (stuck?)   k9 check  (did I win?)
+
+k9:/tmp# k9 map
+  kill -9  |  LEVEL 2  Domino   [slm dependencies: who restarts with whom]
+  GOAL: Get cache onto config v2, after predicting exactly which units will restart.   [ NOT YET ]
+--------------------------------------------------------------------------
+  +- slm ----------+    +- store --------+    +- cache --------+    +- web ----------+
+  | RECEIVE        |    | RECEIVE        |    | RECEIVE        |    | RECEIVE        |
+  | pid 36874      |    | pid 40971      |    | pid 40972      |    | pid 40974      |
+  | pri 30         |    | gen 1  pri 10  |    | gen 1  pri 10  |    | gen 1  pri 10  |
+  +----------------+    +----------------+    +----------------+    +----------------+
+  +- report -------+    +- audit --------+
+  | RECEIVE        |    | RECEIVE        |
+  | pid 40975      |    | pid 40973      |
+  | gen 1  pri 10  |    | gen 1  pri 10  |
+  +----------------+    +----------------+
+  slm supervises: store, cache, web, report, audit
+--------------------------------------------------------------------------
+  cache config: v1   (lab file: /tmp/k9/lab/cache.conf)
+  prediction:   (none yet: k9 predict <units>)
+  dependencies: slmctl "needs cache", slmctl "usedby cache", or read /tmp/k9/lab/slm.xml
+  Boxes: kernel state of thread 1, live from /proc.  ===> waiting on.  k9 map --table: details
+
+k9:/tmp# cat /tmp/k9/lab/slm.xml
+<!-- kill -9, level 2 "Domino": the supervisor's configuration (lab copy).
+     <SLM:depend> is written on the DEPENDENT and names its prerequisite.
+       state="session"   : if the prerequisite stops or restarts, slm stops this one first
+                           and starts it again afterwards.
+       state="stateless" : this one is left alone when the prerequisite stops or restarts. -->
+<SLM:system>
+    <SLM:component name="store">
+        <SLM:command>/proc/boot/store</SLM:command>
+        <SLM:waitfor wait="pathname">/dev/name/local/store</SLM:waitfor>
+    </SLM:component>
+
+    <SLM:component name="cache">
+        <SLM:command>/proc/boot/cache</SLM:command>
+        <SLM:args>--conf /tmp/k9/lab/cache.conf</SLM:args>
+        <SLM:depend state="session">store</SLM:depend>
+        <SLM:waitfor wait="pathname">/dev/name/local/cache</SLM:waitfor>
+    </SLM:component>
+
+    <SLM:component name="web">
+        <SLM:command>/proc/boot/web</SLM:command>
+        <SLM:depend state="session">cache</SLM:depend>
+    </SLM:component>
+
+    <SLM:component name="report">
+        <SLM:command>/proc/boot/report</SLM:command>
+        <SLM:depend state="stateless">cache</SLM:depend>
+    </SLM:component>
+
+    <SLM:component name="audit">
+        <SLM:command>/proc/boot/audit</SLM:command>
+        <SLM:depend state="session">store</SLM:depend>
+    </SLM:component>
+</SLM:system>
+
+k9:/tmp# slmctl "usedby cache"
+cache   
+web     
+report  
+
+k9:/tmp# k9 predict cache web
+  prediction recorded: these units will restart: cache web
+  (everything else keeps its process.) Now make your change, then: k9 check
+
+k9:/tmp# sed -i s/v1/v2/ /tmp/k9/lab/cache.conf; cat /tmp/k9/lab/cache.conf
+# cache configuration (read once, when the cache starts)
+version=v2
+
+k9:/tmp# slmctl "restart cache"; sleep 2
+
+
+k9:/tmp# k9 map
+  kill -9  |  LEVEL 2  Domino   [slm dependencies: who restarts with whom]
+  GOAL: Get cache onto config v2, after predicting exactly which units will restart.   [ NOT YET ]
+--------------------------------------------------------------------------
+  +- slm ----------+    +- store --------+    +- cache --------+    +- web ----------+
+  | RECEIVE        |    | RECEIVE        |    | RECEIVE        |    | RECEIVE        |
+  | pid 36874      |    | pid 40971      |    | pid 114700     |    | pid 114702     |
+  | pri 30         |    | gen 1  pri 10  |    | gen 2  pri 10  |    | gen 2  pri 10  |
+  +----------------+    +----------------+    +----------------+    +----------------+
+  +- report -------+    +- audit --------+
+  | RECEIVE        |    | RECEIVE        |
+  | pid 40975      |    | pid 40973      |
+  | gen 1  pri 10  |    | gen 1  pri 10  |
+  +----------------+    +----------------+
+  slm supervises: store, cache, web, report, audit
+--------------------------------------------------------------------------
+  cache config: v2   (lab file: /tmp/k9/lab/cache.conf)
+  prediction:   cache web
+  dependencies: slmctl "needs cache", slmctl "usedby cache", or read /tmp/k9/lab/slm.xml
+  Boxes: kernel state of thread 1, live from /proc.  ===> waiting on.  k9 map --table: details
+
+k9:/tmp# k9 check
+  CHECK level 2: Domino   (reading live system state)
+--------------------------------------------------------------------------
+  [ok] slm is alive (pid 36874)
+  [ok] prediction on record: cache web
+  [..] units that actually restarted (generation > 1): cache web
+  [ok] cache is running config v2
+  [ok] your prediction matched reality exactly: cache web
+  [ok] store and audit kept their original processes
+--------------------------------------------------------------------------
+  RESULT: WIN  level 2 complete.  Next: k9 start 3
+

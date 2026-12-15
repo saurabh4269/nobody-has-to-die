@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>kill -9 · Critter garden</title>
+    <link rel="icon" href="assets/art/critter-waiting.png" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="recordings.js"></script>
+    <script defer src="garden.js"></script>
+    <script defer src="player.js"></script>
+  </head>
+  <body>
+    <div class="book">
+      <header class="bar">
+        <div class="wordmark">
+          <span class="logo"
+            ><img src="assets/icons/gamepad-2.svg" alt="" /></span
+          ><b>kill -9</b>
+        </div>
+        <nav aria-label="Garden controls">
+          <button
+            id="library"
+            class="button picker"
+            title="Choose a scene"
+            aria-haspopup="dialog"
+          >
+            <img src="assets/icons/library.svg" alt="" /><span id="level-title"
+              >Scenes</span
+            ><img class="chevron" src="assets/icons/chevron-down.svg" alt="" />
+          </button>
+          <button
+            id="play"
+            class="button play"
+            title="Play recording"
+            aria-label="Play recording"
+          >
+            <img src="assets/icons/play.svg" alt="" />
+          </button>
+        </nav>
+      </header>
+      <main id="stage" data-result="pending">
+        <div class="scenery" aria-hidden="true"></div>
+        <div class="weather" aria-hidden="true"></div>
+        <h1 id="goal">Waiting for friends…</h1>
+        <div id="field" role="group" aria-label="Process creatures">
+          <svg id="ropes" aria-hidden="true">
+            <defs id="filters"></defs>
+            <g id="strings"></g>
+          </svg>
+          <div id="friends"></div>
+        </div>
+        <section class="outcome" aria-label="Game result">
+          <div id="award">
+            <img class="confetti left" src="assets/art/win-burst.png" alt="" />
+            <img class="confetti right" src="assets/art/win-burst.png" alt="" />
+            <div class="rain left" aria-hidden="true">
+              <img src="assets/icons/droplet.svg" alt="" /><img
+                src="assets/icons/droplet.svg"
+                alt=""
+              />
+            </div>
+            <div class="rain right" aria-hidden="true">
+              <img src="assets/icons/droplet.svg" alt="" /><img
+                src="assets/icons/droplet.svg"
+                alt=""
+              />
+            </div>
+            <div class="verdict">
+              <span class="medal"
+                ><img
+                  id="award-icon"
+                  src="assets/icons/ellipsis.svg"
+                  alt="" /></span
+              ><strong id="result" aria-live="polite">Not yet</strong>
+            </div>
+          </div>
+          <p id="reason"></p>
+        </section>
+      </main>
+      <footer>
+        <span class="source"><i></i><span id="source">Replay</span></span
+        ><span>QNX 8.0 · QEMU · simulated hardware</span>
+      </footer>
+    </div>
+    <dialog id="drawer" aria-labelledby="dialog-title">
+      <header class="drawer-head">
+        <h2 id="dialog-title">Choose a scene</h2>
+        <button id="close" class="button" aria-label="Close">
+          <img src="assets/icons/x.svg" alt="" />
+        </button>
+      </header>
+      <div id="dialog-content"></div>
+    </dialog>
+  </body>
+</html>

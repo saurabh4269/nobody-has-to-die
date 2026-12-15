@@ -1,0 +1,16 @@
+<!-- kill -9, level 6 "Fire and Forget": the supervisor's configuration (lab copy). -->
+<SLM:system>
+    <SLM:component name="logger">
+        <SLM:command>/proc/boot/logger</SLM:command>
+    </SLM:component>
+    <SLM:component name="alarm">
+        <SLM:command>/proc/boot/alarm</SLM:command>
+        <SLM:args>--conf /tmp/k9/lab/alarm.conf --to logger</SLM:args>
+        <SLM:depend state="stateless">logger</SLM:depend>
+    </SLM:component>
+    <SLM:component name="sensor">
+        <SLM:command>/proc/boot/sensor</SLM:command>
+        <SLM:args>--to alarm</SLM:args>
+        <SLM:depend state="stateless">alarm</SLM:depend>
+    </SLM:component>
+</SLM:system>

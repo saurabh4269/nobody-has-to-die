@@ -1,0 +1,63 @@
+k9:/tmp# k9 start 8
+  setting up level 8...
+
+  LEVEL 8: Untrusted
+--------------------------------------------------------------------------
+  The loader runs plugins: one trusted plugin from the boot image, and anything it finds in
+  /tmp/k9/lab/plugins. Something keeps planting a program called 'updater' there, and the
+  loader happily runs it.
+
+  Make the loader unable to run what was planted, while its trusted plugin keeps working.
+
+  Rules
+  - The intruder is the outside world: you can't stop it (deleting its file won't last either).
+  - The loader is supervised by slm (config: /tmp/k9/lab/slm.xml).
+--------------------------------------------------------------------------
+  k9 map  (what is running)   k9 hint  (stuck?)   k9 check  (did I win?)
+
+k9:/tmp# cat /proc/config | tr " " "\n" | grep pathtrust
+pathtrust:1
+
+k9:/tmp# k9 map
+  kill -9  |  LEVEL 8  Untrusted   [pathtrust: only trusted filesystems may execute]
+  GOAL: Stop the loader running planted code. Its trusted plugin must keep running.   [ NOT YET ]
+--------------------------------------------------------------------------
+  +- slm ----------+    +- loader -------+    +- intruder -----+
+  | RECEIVE        |    | NANOSLEEP      |    | NANOSLEEP      |
+  | pid 40971      |    | pid 45068      |    | pid 36874      |
+  | pri 30         |    | gen 1  pri 10  |    | gen 1  pri 10  |
+  +----------------+    +----------------+    +----------------+
+  slm supervises: loader
+--------------------------------------------------------------------------
+  loader: gen=1 trusted=ran untrusted=updater: ran
+  pathtrust: on (procnto -qt)    plugins dir: /tmp/k9/lab/plugins
+  Boxes: kernel state of thread 1, live from /proc.  ===> waiting on.  k9 map --table: details
+
+k9:/tmp# cat /tmp/k9/run/plugins.log
+indexer ran from /proc/boot/indexer (loader gen 1, uid 0)
+updater ran from /tmp/k9/lab/plugins/updater (loader gen 1, uid 0)
+
+k9:/tmp# ls -l /tmp/k9/lab/plugins
+total 72
+-rwxr-xr-x  1 0 0 36864 2026-12-15 05:46 updater
+
+k9:/tmp# slmctl "stop loader"; on -A deny,all,inherit,untrusted_exec loader & sleep 3
+[1] 118793
+
+k9:/tmp# cat /tmp/k9/run/loader.log
+[gen 1 pid 45068] started (uid 0)
+[gen 1 pid 45068] trusted plugin /proc/boot/indexer: ran | plugins dir: updater: ran
+[gen 2 pid 126988] started (uid 0)
+[gen 2 pid 126988] trusted plugin /proc/boot/indexer: ran | plugins dir: updater: Operation not permitted
+
+k9:/tmp# k9 check
+  CHECK level 8: Untrusted   (reading live system state)
+--------------------------------------------------------------------------
+  [..] watching the current loader (generation 2) for 5 seconds...
+  [..] loader says: gen=2 trusted=ran untrusted=updater: Operation not permitted
+  [ok] the planted program has not run under this loader
+  [ok] the kernel refused to run it: Operation not permitted (pathtrust)
+  [ok] the trusted plugin from the boot image still runs (4 times)
+--------------------------------------------------------------------------
+  RESULT: WIN  level 8 complete.
+

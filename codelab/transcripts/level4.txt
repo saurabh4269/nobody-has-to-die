@@ -1,0 +1,44 @@
+k9:/tmp# k9 start 4
+  setting up level 4...
+
+  LEVEL 4: Borrowed Crown
+--------------------------------------------------------------------------
+  The vault runs at priority 10. It opens only for a request that it handles while running
+  at priority 40 or higher, and it asks the kernel, not you, what priority that is.
+
+  Open the vault.
+
+  Rules
+  - Send requests with: k9 send vault open
+  - Anything else goes. (Tempted to just raise the vault's priority with slay -P? Try it.)
+--------------------------------------------------------------------------
+  k9 map  (what is running)   k9 hint  (stuck?)   k9 check  (did I win?)
+
+k9:/tmp# k9 send vault open
+  k9 send: sending "open" to vault at priority 10 ...
+  vault replied: REFUSED. Handled at priority 10; I open only at 40 or above.
+
+k9:/tmp# on -p 40 k9 send vault open & sleep 1; pidin -p vault -F "%a %b %N %p %J"; wait
+[1] 53257
+  k9 send: sending "open" to vault at priority 40 ...
+     pid tid name               prio STATE         
+   36874   1 vault               40r NANOSLEEP     
+  vault replied: OPEN. Handled at priority 40.
+
+k9:/tmp# cat /tmp/k9/run/vault.log
+[1] + Done                 on -p 40 k9 send vault open 
+[gen 1 pid 36874] started (uid 0)
+[gen 1 pid 36874] vault online at priority 10; opens only for a request handled at priority >= 40
+[gen 1 pid 36874] request "open" from pid 45065 (sent at priority 10): the kernel says my thread runs at priority 10 (my idle priority: 10)
+[gen 1 pid 36874] replied; the kernel had me at 10 after the reply, so I set myself back to 10
+[gen 1 pid 36874] request "open" from pid 53257 (sent at priority 40): the kernel says my thread runs at priority 40 (my idle priority: 10)
+[gen 1 pid 36874] replied; the kernel had me at 40 after the reply, so I set myself back to 10
+
+k9:/tmp# k9 check
+  CHECK level 4: Borrowed Crown   (reading live system state)
+--------------------------------------------------------------------------
+  [ok] the vault opened: the kernel ran its thread at priority 40 while it handled a request sent at priority 40
+  [ok] the priority came from the client: a QNX server runs a message at its sender's priority
+--------------------------------------------------------------------------
+  RESULT: WIN  level 4 complete.  Next: k9 start 5
+

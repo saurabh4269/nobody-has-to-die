@@ -1,0 +1,115 @@
+{
+ "_doc": "Edit list for the kill -9 film (docs/video-plan.md). Times are seconds into each recorded take (build/takes/*.cast and *.k9t share one clock). Rendered by tools/video/render.py on a burst VM.",
+ "voice": "ash",
+ "voice_alt": "sage",
+ "voice_instructions": "A software developer talking to themselves late at night at their desk. Calm, dry, a little amused, unhurried. Mid-range, natural, conversational. Not a presenter, no hype, no announcer energy.",
+ "beats": [
+  {
+   "id": 1,
+   "kind": "cut",
+   "take": "A-undying",
+   "in": 2.7,
+   "out": 15.6,
+   "vo_at": 1.2,
+   "vo": "I killed it. It came back. I killed it again. New PID. Again."
+  },
+  {
+   "id": 2,
+   "kind": "cut",
+   "take": "A-undying",
+   "in": 15.6,
+   "out": 31.9,
+   "vo_at": 0.6,
+   "vo": "Every QNX intro tells you this: drivers are just processes, and when one dies, something brings it back. I'd read that ten times. I'd never had to fight it.",
+   "caption": "QNX runs in hundreds of millions of vehicles."
+  },
+  {
+   "id": 3,
+   "kind": "cut",
+   "take": "A-undying",
+   "in": 31.9,
+   "out": 47.5,
+   "vo_at": 0.3,
+   "vo": "So you don't argue with the process. You talk to whoever owns it."
+  },
+  {
+   "id": 4,
+   "kind": "cut",
+   "take": "B-gridlock",
+   "in": 2.6,
+   "out": 11.95,
+   "vo_at": 0.5,
+   "vo": "Level three. One window has been waiting for an answer since boot."
+  },
+  {
+   "id": 5,
+   "kind": "cut",
+   "take": "B-gridlock",
+   "in": 11.95,
+   "out": 22.5
+  },
+  {
+   "id": 6,
+   "kind": "freeze",
+   "take": "B-gridlock",
+   "at": 22.5,
+   "dur": 6.0,
+   "vo_at": 2.0,
+   "big": true,
+   "vo": "In a game called kill -9, kill -9 is never the answer.",
+   "say": "In a game called kill dash nine, kill dash nine is never the answer."
+  },
+  {
+   "id": 7,
+   "kind": "cut",
+   "take": "B-gridlock",
+   "in": 25.5,
+   "out": 54.0,
+   "vo_at": 5.5,
+   "vo": "The kernel knows who is waiting on whom. And some of those waits are allowed to be interrupted."
+  },
+  {
+   "id": 8,
+   "kind": "montage",
+   "vo_at": 0.4,
+   "parts": [
+    [
+     "C-crown-owners-pulses",
+     10.6,
+     14.6
+    ],
+    [
+     "C-crown-owners-pulses",
+     29.2,
+     33.2
+    ],
+    [
+     "C-crown-owners-pulses",
+     49.6,
+     53.6
+    ],
+    [
+     "D-ability-untrusted",
+     12.2,
+     16.2
+    ],
+    [
+     "D-ability-untrusted",
+     36.8,
+     40.8
+    ]
+   ],
+   "card": "tests",
+   "card_dur": 3.5,
+   "vo": "Eight levels. A vault that opens only for a borrowed priority. A driver you swap while someone's reading it. An alarm that stops waiting. Root, split into pieces. And code the kernel simply refuses to run."
+  },
+  {
+   "id": 9,
+   "kind": "page",
+   "dur": 7.0,
+   "endcard_dur": 7.0,
+   "vo_at": 0.6,
+   "vo": "Next time someone tells me that when a driver crashes, it just comes back, I'll ask who brings it back, and how to make it stop."
+  }
+ ]
+}

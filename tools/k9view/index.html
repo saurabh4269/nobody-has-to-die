@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" href="data:,">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kill -9 live view</title>
+<style>
+  :root {
+    --desk: #4d6f7d;          /* Photon-era desktop */
+    --panel: #c8c8c8;          /* grey bevelled panels */
+    --panel-hi: #f2f2f2;
+    --panel-lo: #7a7a7a;
+    --panel-dk: #404040;
+    --title-a: #1d7c86;        /* teal title bar */
+    --title-b: #2a9aa5;
+    --title-off: #8a9a9c;
+    --ink: #111;
+    --wait: #c77700;           /* waiting on someone: amber */
+    --idle: #23507a;           /* RECEIVE: waiting for work */
+    --run: #1c7a32;
+    --down: #a3221b;
+    --ui: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--desk); font-family: var(--ui); color: var(--ink); display: flex; flex-direction: column; overflow: hidden; }
+
+  /* ---- the plain goal bar (deliberately NOT retro) ---- */
+  #goal { background: #fff; display: flex; align-items: center; gap: 24px; padding: 14px 24px; border-bottom: 4px solid #111; }
+  #goal .lvl { font-size: 15px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #555; white-space: nowrap; }
+  #goal .title { font-size: 26px; font-weight: 800; white-space: nowrap; }
+  #goal .text { font-size: 22px; flex: 1; line-height: 1.25; }
+  #goal .status { font-size: 30px; font-weight: 900; padding: 8px 20px; border-radius: 6px; color: #fff; white-space: nowrap; min-width: 170px; text-align: center; }
+  .s-notyet { background: #b86e00; }
+  .s-won { background: #18813a; }
+  .s-lost { background: #b3261e; }
+  .s-wait { background: #777; }
+
+  /* ---- desktop ---- */
+  #desk { position: relative; flex: 1; overflow: hidden; }
+  #cables, #labels { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+  #labels { z-index: 3; }   /* cable labels sit above the windows they run between */
+  #labels text { font: 800 12px var(--ui); fill: #3a2a00; letter-spacing: .03em; }
+  #labels rect { fill: #ffcc4d; stroke: #8a6400; stroke-width: 1; }
+  .legend { display: flex; align-items: center; gap: 14px; font-size: 12px; color: #222; margin-left: 12px; white-space: nowrap; }
+  .legend i { display: inline-block; width: 26px; height: 0; vertical-align: middle; margin-right: 5px; }
+  .legend .lw { border-top: 5px solid #ffcc4d; }
+  .legend .ls { border-top: 2px dashed #6c7f86; }
+  @media (max-width: 1100px) { .legend { display: none; } }
+  #desk { --s: 1; }
+  .win { position: absolute; width: calc(210px * var(--s)); background: var(--panel); z-index: 2;
+         border: 2px solid; border-color: var(--panel-hi) var(--panel-dk) var(--panel-dk) var(--panel-hi);
+         box-shadow: 1px 1px 0 var(--panel-lo), 4px 6px 0 rgba(0,0,0,.25); transition: left .4s, top .4s, opacity .3s; }
+  .win .tb { height: calc(24px * var(--s)); background: linear-gradient(180deg, var(--title-b), var(--title-a)); color: #fff; font-weight: 700;
+             font-size: calc(14px * var(--s)); display: flex; align-items: center; padding: 0 4px 0 6px; gap: 6px; }
+  .win .clue { position: absolute; top: calc(100% + 6px); left: 0; font: 700 calc(11px * var(--s)) var(--ui); letter-spacing: .04em; background: #f4f0d8; color: #333; padding: 1px 5px;
+                   border: 1px solid; border-color: var(--panel-dk) var(--panel-hi) var(--panel-hi) var(--panel-dk); white-space: nowrap; }
+  .win .clue.key { background: #ffe58a; color: #3a2a00; }
+  .win .tb .nm { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .win .tb .btn { width: 16px; height: 16px; background: var(--panel); border: 1px solid; border-color: var(--panel-hi) var(--panel-dk) var(--panel-dk) var(--panel-hi); }
+  .win .body { padding: calc(7px * var(--s)) calc(10px * var(--s)) calc(9px * var(--s)); }
+  .win .state { font-size: calc(26px * var(--s)); font-weight: 900; letter-spacing: .03em; line-height: 1.1; }
+  .win .why { font-size: calc(13px * var(--s)); font-weight: 600; color: #222; margin-top: 2px; min-height: 1.2em; }
+  .win .meta { font-size: calc(11.5px * var(--s)); margin-top: calc(6px * var(--s)); display: flex; gap: 2px 7px; flex-wrap: wrap; white-space: nowrap; color: #333; }
+  .win .meta .k { font-family: "Courier New", monospace; font-weight: 700; color: #111; }
+  .win.w-WAITING .state { color: var(--wait); }
+  .win.w-IDLE .state { color: var(--idle); }
+  .win.w-RUNNING .state, .win.w-ANSWERED .state { color: var(--run); }
+  .win.w-BUSY .state { color: #7a2f8f; }
+  .win.w-PAUSED .state, .win.w-SLEEPING .state { color: #555; }
+  .win.down .tb { background: var(--title-off); }
+  .win.down .body { display: none; }
+  .win.down { opacity: .8; }
+  .win.down .tb .nm::after { content: "  (down)"; font-weight: 400; }
+  .win.casualty .tb { background: linear-gradient(180deg, #c0473f, #8e231c); }
+  body.won svg#cables { opacity: .25; } body.won #labels { opacity: 0; }
+  body.lost #desk { box-shadow: inset 0 0 0 6px #b3261e; }
+
+  /* ---- the result dialog: a Photon message box that pops up on WON / LOST ---- */
+  #dialog { position: absolute; z-index: 6; width: 430px; right: 16px; display: none; }
+  #dialog .body { padding: 14px 18px 16px; display: flex; gap: 16px; align-items: center; }
+  #dialog .icon { width: 64px; height: 64px; border-radius: 50%; color: #fff; font: 900 40px/64px var(--ui); text-align: center; flex: none;
+                  border: 2px solid; border-color: var(--panel-hi) var(--panel-dk) var(--panel-dk) var(--panel-hi); }
+  #dialog .big { font-size: 34px; font-weight: 900; }
+  #dialog .line { font-size: 14px; margin-top: 4px; color: #222; }
+  #dialog.won .icon { background: #18813a; } #dialog.won .big { color: #18813a; }
+  #dialog.lost .icon { background: #b3261e; } #dialog.lost .big { color: #b3261e; }
+  #dialog.lost .tb { background: linear-gradient(180deg, #c0473f, #8e231c); }
+  #dialog.show { display: block; animation: pop .5s ease-out; }
+  .win.flash { animation: pop .9s ease-out; }
+  @keyframes pop { 0% { transform: scale(.6); box-shadow: 0 0 0 10px #fff6; } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+  .win.gen-up .gen { background: #ffe58a; padding: 0 3px; }
+  .win.supervisor .tb { background: linear-gradient(180deg, #5b6f9a, #3e5482); }
+
+  /* ---- side windows: check output and level info ---- */
+  .pterm { position: absolute; right: 16px; width: 430px; z-index: 3; }
+  .pterm .tb, #dialog .tb { height: 24px; font-size: 14px; }
+  .pterm .body { background: #fff; margin: 6px; border: 2px solid; border-color: var(--panel-dk) var(--panel-hi) var(--panel-hi) var(--panel-dk);
+                 font: 13px/1.4 "Courier New", monospace; white-space: pre-wrap; padding: 6px 8px; max-height: 32vh; overflow: auto; }
+  #checkwin { bottom: 16px; }
+  #info { font: 14px/1.35 var(--ui); white-space: normal; }
+  #info .row { display: flex; gap: 10px; padding: 3px 0; border-bottom: 1px dotted #bbb; }
+  #info .row:last-child { border-bottom: 0; }
+  #info .row .key { flex: none; width: 112px; color: #555; font-weight: 700; }
+  #info .row .val { flex: 1; font-family: "Courier New", monospace; font-size: 13px; overflow-wrap: anywhere; }
+  #infowin { top: 16px; }
+  .ok { color: #13702f; } .no { color: #9a5a00; } .bad { color: #b3261e; font-weight: 700; } .info { color: #245; }
+
+  /* ---- the shelf, with the Q launcher ---- */
+  #shelf { height: 48px; background: var(--panel); border-top: 2px solid var(--panel-hi); display: flex; align-items: center; gap: 8px; padding: 0 8px; z-index: 4; }
+  #q { width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #3fb6c0, #146a73); color: #fff;
+       font: 900 24px/38px var(--ui); text-align: center; border: 2px solid; border-color: var(--panel-hi) var(--panel-dk) var(--panel-dk) var(--panel-hi); }
+  .task { font-size: 13px; padding: 5px 10px; border: 2px solid; border-color: var(--panel-hi) var(--panel-dk) var(--panel-dk) var(--panel-hi); background: var(--panel); white-space: nowrap; }
+  .task.down { color: #777; }
+  #shelf .brand { margin-left: auto; font-size: 13px; color: #333; white-space: nowrap; }
+  #shelf .brand a { color: #0b5f66; font-weight: 700; }
+  #waiting { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #e8f2f4; font-size: 22px; z-index: 5; }
+  @media (max-width: 900px) { .pterm { width: 300px; } #goal .text { font-size: 16px; } #goal .title { font-size: 20px; } }
+</style>
+</head>
+<body>
+  <div id="goal">
+    <div><div class="lvl" id="lvl">kill -9</div><div class="title" id="title">waiting for QNX…</div></div>
+    <div class="text" id="goaltext">Boot the game image with the live view port, then: k9 start 1</div>
+    <div class="status s-wait" id="status">—</div>
+  </div>
+  <div id="desk">
+    <svg id="cables"><defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#ffcc4d"/></marker>
+    </defs></svg>
+    <svg id="labels"></svg>
+    <div class="win pterm" id="infowin"><div class="tb"><span class="btn"></span><span class="nm">Level info</span></div><div class="body" id="info"></div></div>
+    <div class="win pterm" id="checkwin"><div class="tb"><span class="btn"></span><span class="nm">k9 check</span></div><div class="body" id="check">(run k9 check in the console)</div></div>
+    <div class="win" id="dialog"><div class="tb"><span class="btn"></span><span class="nm" id="dlgtitle">k9 check</span></div>
+      <div class="body"><div class="icon" id="dlgicon"></div><div><div class="big" id="dlgbig"></div><div class="line" id="dlgline"></div></div></div></div>
+    <div id="waiting">waiting for the QNX guest… (k9 stream)</div>
+  </div>
+  <div id="shelf"><div id="q">Q</div><div id="tasks" style="display:flex;gap:6px;overflow:hidden"></div><div class="legend"><span><i class="lw"></i>waiting on (blocked)</span><span><i class="ls"></i>supervised by slm</span></div><div class="brand">QNX 8.0 · QEMU x86_64 · kill -9: The Game · <a id="theme" href="fun">Critter look</a></div></div>
+
+<script>
+// Where each unit's window sits, per level: [column, row] on a grid. Unknown units go in a row.
+const LAYOUT = {
+  1: { slm: [0, 0], beacon: [1, 1] },
+  2: { slm: [0, 0], store: [1, 0.9], cache: [2, 0.9], audit: [0, 2.3], report: [1, 2.3], web: [2, 2.3] },   // all left of the side panes
+  3: { ui: [0, 0.6], router: [1, 0.6], planner: [2, 0.6], relay: [2, 2.1], driver: [1, 2.1] },   // a snake, so the chain fits beside the side panes
+  4: { vault: [1, 1] },
+  5: { thermod: [0, 0], thermod2: [0, 2], display: [2, 1] },
+  6: { slm: [0, 0], sensor: [1, 0.9], alarm: [2, 0.9], logger: [2, 2.3] },
+  7: { slm: [0, 0], porter: [1, 1] },
+  8: { slm: [0, 0], loader: [1, 1], intruder: [2, 2] },
+};
+const COLW = 285, ROWH = 160, X0 = 40, Y0 = 40;
+const desk = document.getElementById('desk'), svg = document.getElementById('cables');
+const wins = {}, last = {};
+let curLevel = -1;
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+function windowFor(u) {
+  let w = wins[u.name];
+  if (!w) {
+    w = el('div', 'win');
+    const tb = el('div', 'tb'); tb.append(el('span', 'btn'), el('span', 'nm', u.name), el('span', 'btn'), el('span', 'btn'));
+    const body = el('div', 'body');
+    body.append(el('div', 'state'), el('div', 'why'), el('div', 'meta'));
+    w.append(tb, body);
+    desk.append(w);
+    wins[u.name] = w;
+  }
+  return w;
+}
+
+// Lay the board out on its grid, then scale it so it fills the space left of the side panes.
+function place(level, units) {
+  const lay = LAYOUT[level] || {};
+  let free = 0;
+  const pos = units.map(u => lay[u.name] || [free++, 1]);
+  const maxC = Math.max(...pos.map(p => p[0])), maxR = Math.max(...pos.map(p => p[1]));
+  const baseW = maxC * COLW + 210, baseH = maxR * ROWH + 120;
+  const availW = desk.clientWidth - 470 - 2 * X0, availH = desk.clientHeight - 2 * Y0;
+  const s = Math.max(0.8, Math.min(1.5, availW / baseW, availH / baseH));
+  desk.style.setProperty('--s', s.toFixed(3));
+  const ox = X0 + Math.max(0, (availW - baseW * s) / 2), oy = Y0 + Math.max(0, (availH - baseH * s) / 2);
+  units.forEach((u, i) => {
+    const w = wins[u.name];
+    w.style.left = (ox + pos[i][0] * COLW * s) + 'px';
+    w.style.top = (oy + pos[i][1] * ROWH * s) + 'px';
+  });
+}
+
+// The kernel state is exact but cryptic to a newcomer, so each window leads with a plain word
+// and keeps the real kernel state underneath.
+function plain(u, units, extra) {
+  if (!u.pid) return ['DOWN', 'killed or stopped'];
+  const ans = (extra || '').match(new RegExp(u.name + "'s answer:\\s+(.*)"));
+  if (ans && !ans[1].startsWith('(')) return ['ANSWERED', 'got its reply'];
+  const holding = units.filter(o => o.pid && o.blocked === u.name).map(o => o.name);
+  switch (u.state) {
+    case 'REPLY': return ['WAITING', 'for ' + (u.blocked || '?') + ' to reply'];
+    case 'SEND': return ['WAITING', 'for ' + (u.blocked || '?') + ' to pick up'];
+    case 'RECEIVE': return ['IDLE', 'ready for a request'];
+    case 'READY': case 'RUNNING': return ['RUNNING', 'on the CPU or next in line'];
+    case 'SIGWAITINFO': case 'SIGSUSPEND': return ['PAUSED', 'waiting for a signal'];
+  }
+  if (holding.length) return ['BUSY', 'holding ' + holding.join(', ') + "'s request"];
+  if (u.state === 'NANOSLEEP') return ['SLEEPING', 'nothing to do'];
+  return [u.state, ''];
+}
+
+// Clues the level prints as text, shown where they matter: on the window they describe.
+function clues(extra) {
+  const c = {};
+  for (const m of (extra || '').matchAll(/(\w+)=(UNBLOCK|plain)\b/g)) c[m[1]] = m[2] === 'plain' ? 'plain channel' : 'UNBLOCK channel';
+  for (const m of (extra || '').matchAll(/(\w+) \((\w+=\w+)\)/g)) c[m[1]] = m[2];
+  return c;
+}
+
+function infoRows(extra) {
+  const box = document.getElementById('info'); box.innerHTML = '';
+  for (const line of (extra || '').split('\n')) {
+    for (const seg of line.trim().split(/\s{3,}/)) {
+      if (!seg) continue;
+      const m = seg.match(/^([^:()]{1,28}):\s+(.*)$/);
+      const row = el('div', 'row');
+      if (m) row.append(el('span', 'key', m[1]), el('span', 'val', m[2]));
+      else row.append(el('span', 'val', seg));
+      box.append(row);
+    }
+  }
+}
+
+function center(w, side) {
+  const r = w.getBoundingClientRect(), d = desk.getBoundingClientRect();
+  const x = side === 'left' ? r.left - d.left : side === 'right' ? r.right - d.left : r.left - d.left + r.width / 2;
+  return { x, y: r.top - d.top + 12 + (side ? 18 : 0), cx: r.left - d.left + r.width / 2, cy: r.top - d.top + r.height / 2, r };
+}
+
+// How many other windows a path runs behind (sampled), so a line can pick a clear route.
+function crossings(d, skip) {
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', d); svg.append(p);
+  const len = p.getTotalLength(), dr = desk.getBoundingClientRect();
+  const boxes = Object.entries(wins).filter(([n]) => !skip.includes(n)).map(([, w]) => w.getBoundingClientRect());
+  let hits = 0;
+  for (let i = 1; i < 40; i++) {
+    const q = p.getPointAtLength(len * i / 40), x = q.x + dr.left, y = q.y + dr.top;
+    if (boxes.some(b => x > b.left - 6 && x < b.right + 6 && y > b.top - 6 && y < b.bottom + 6)) hits++;
+  }
+  p.remove();
+  return hits;
+}
+
+function drawCables(units) {
+  [...svg.querySelectorAll('.c')].forEach(n => n.remove());
+  const NS = 'http://www.w3.org/2000/svg';
+  const labels = document.getElementById('labels'); labels.innerHTML = '';
+  for (const u of units) {
+    const a = wins[u.name];
+    if (!a || !u.pid) continue;
+    // supervision: dashed, from the supervisor's window
+    if (u.parent === 'slm' && wins.slm) {
+      const s = center(wins.slm), t = center(a);
+      const line = document.createElementNS(NS, 'path');
+      const dr = desk.getBoundingClientRect(), sy = s.r.bottom - dr.top;
+      const sR = s.r.right - dr.left, tT = t.r.top - dr.top, tL = t.r.left - dr.left;
+      const ways = [];
+      if (Math.abs(t.cx - s.cx) < 120)   // directly below the supervisor: drop straight onto its title bar
+        ways.push(`M${s.cx},${sy} L${t.cx},${tT}`);
+      else
+        ways.push(`M${s.cx},${sy} C${s.cx},${t.cy} ${t.cx - 60},${t.cy} ${tL},${t.cy}`);
+      // if that crosses another window, try going right then down, or down then right
+      if (t.cx > sR + 12 && tT > s.cy + 12) ways.push(`M${sR},${s.cy} L${t.cx - 12},${s.cy} Q${t.cx},${s.cy} ${t.cx},${s.cy + 12} L${t.cx},${tT}`);
+      if (tL > s.cx + 12 && t.cy > sy + 12) ways.push(`M${s.cx},${sy} L${s.cx},${t.cy - 12} Q${s.cx},${t.cy} ${s.cx + 12},${t.cy} L${tL},${t.cy}`);
+      const cost = ways.map(d => crossings(d, ['slm', u.name]));
+      line.setAttribute('d', ways[cost.indexOf(Math.min(...cost))]);
+      line.setAttribute('class', 'c'); line.setAttribute('fill', 'none');
+      line.setAttribute('stroke', '#d9e6ea'); line.setAttribute('stroke-width', '2'); line.setAttribute('stroke-dasharray', '6 6');
+      svg.append(line);
+    }
+    // waiting on: a thick cable to the server it is blocked on
+    if (u.blocked && wins[u.blocked]) {
+      const s = center(a), t = center(wins[u.blocked]);
+      const dr = desk.getBoundingClientRect();
+      const vertical = Math.abs(t.cy - s.cy) > Math.abs(t.cx - s.cx);
+      let x1, y1, x2, y2, d;
+      if (vertical) {            // stacked windows: bottom edge to top edge
+        x1 = s.cx; x2 = t.cx;
+        y1 = (t.cy > s.cy ? s.r.bottom : s.r.top) - dr.top; y2 = (t.cy > s.cy ? t.r.top : t.r.bottom) - dr.top;
+        const my = (y1 + y2) / 2; d = `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`;
+      } else {                   // side by side: facing edges
+        x1 = (t.cx > s.cx ? s.r.right : s.r.left) - dr.left; y1 = s.cy;
+        x2 = (t.cx > s.cx ? t.r.left : t.r.right) - dr.left; y2 = t.cy;
+        const mx = (x1 + x2) / 2; d = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`;
+      }
+      const path = document.createElementNS(NS, 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('class', 'c'); path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', '#ffcc4d'); path.setAttribute('stroke-width', '5'); path.setAttribute('marker-end', 'url(#arrow)');
+      svg.append(path);
+      // a small tag on the cable with the blocked state (REPLY / SEND); the legend says what the cable means
+      const g = document.createElementNS(NS, 'g');
+      const label = document.createElementNS(NS, 'text');
+      label.setAttribute('x', (x1 + x2) / 2); label.setAttribute('y', vertical ? (y1 + y2) / 2 + 4 : Math.min(y1, y2) - 10); label.setAttribute('text-anchor', 'middle');
+      label.textContent = u.state;
+      g.append(label); labels.append(g);
+      const b = label.getBBox(), rect = document.createElementNS(NS, 'rect');
+      rect.setAttribute('x', b.x - 5); rect.setAttribute('y', b.y - 2); rect.setAttribute('width', b.width + 10); rect.setAttribute('height', b.height + 4); rect.setAttribute('rx', 3);
+      g.insertBefore(rect, label);
+    }
+  }
+}
+
+function colorize(text) {
+  return text.split('\n').filter(Boolean).map(l => {
+    const cls = l.startsWith('[ok]') ? 'ok' : l.startsWith('[--]') ? 'no' : l.startsWith('[!!]') ? 'bad' : 'info';
+    const s = el('div', cls, l); return s.outerHTML;
+  }).join('');
+}
+
+// The other look of the same view: /fun from k9view.py, fun/index.html when opened as a file (keeps ?replay=).
+document.getElementById('theme').href = location.pathname.endsWith('.html')
+  ? location.pathname.replace(/[^/]*$/, 'fun/index.html') + location.search : location.pathname.replace(/\/?$/, '/') + 'fun';
+
+// Re-fit the board when the window changes size (same frame, no new events).
+let lastFrame = null, fitTimer = 0;
+window.addEventListener('resize', () => {
+  clearTimeout(fitTimer);
+  fitTimer = setTimeout(() => { if (lastFrame && lastFrame.level) { place(lastFrame.level, lastFrame.units); const u = lastFrame.units; drawCables(u); setTimeout(() => drawCables(u), 450); } }, 120);
+});
+
+function render(f) {
+  lastFrame = f;
+  document.getElementById('waiting').style.display = f.level ? 'none' : 'flex';
+  if (!f.level) return;
+  if (f.level !== curLevel) {
+    Object.values(wins).forEach(w => w.remove());
+    for (const k in wins) delete wins[k];
+    for (const k in last) delete last[k];
+    curLevel = f.level;
+  }
+  document.getElementById('lvl').textContent = 'kill -9 · level ' + f.level + ' · ' + f.idea;
+  document.getElementById('title').textContent = f.title;
+  document.getElementById('goaltext').textContent = f.goal;
+  const st = document.getElementById('status');
+  const res = f.result === 'WON' ? 'WON' : f.result === 'LOST' ? 'LOST' : 'NOT YET';
+  st.textContent = res;
+  st.className = 'status ' + (res === 'WON' ? 's-won' : res === 'LOST' ? 's-lost' : 's-notyet');
+  document.getElementById('check').innerHTML = f.check ? colorize(f.check) : '(run k9 check in the console)';
+  infoRows(f.extra);
+  document.body.classList.toggle('won', res === 'WON');
+  document.body.classList.toggle('lost', res === 'LOST');
+  const dlg = document.getElementById('dialog');
+  if (res === 'WON' || res === 'LOST') {
+    const lines = (f.check || '').split('\n');
+    const key = res === 'LOST' ? (lines.find(l => l.startsWith('[!!]')) || '') : (lines.filter(l => l.startsWith('[ok]')).pop() || '');
+    document.getElementById('dlgtitle').textContent = 'k9 check: level ' + f.level;
+    document.getElementById('dlgicon').textContent = res === 'WON' ? '\u2713' : '!';
+    document.getElementById('dlgbig').textContent = res === 'WON' ? 'Level solved' : 'Level lost';
+    document.getElementById('dlgline').textContent = key.replace(/^\[..\]\s*/, '');
+    const was = dlg.dataset.res;
+    dlg.className = 'win ' + res.toLowerCase() + ' show';
+    if (was !== res) { dlg.classList.remove('show'); void dlg.offsetWidth; dlg.classList.add('show'); }
+    dlg.dataset.res = res;
+    // in the right-hand column, between the level info and the check output
+    const info = document.getElementById('infowin'), chk = document.getElementById('checkwin');
+    const top = info.style.display === 'none' ? 16 : info.offsetTop + info.offsetHeight + 16;
+    const bottom = chk.offsetTop - 16;
+    dlg.style.top = Math.max(top, (top + bottom) / 2 - 70) + 'px';
+  } else { dlg.className = 'win'; dlg.dataset.res = ''; }
+  const clue = clues(f.extra);
+  const casualty = res === 'LOST' ? ((f.check || '').match(/casualty: (\w+)/) || [])[1] : null;
+  document.getElementById('infowin').style.display = f.extra ? '' : 'none';
+
+  const tasks = document.getElementById('tasks'); tasks.innerHTML = '';
+  for (const u of f.units) {
+    const w = windowFor(u);
+    const prev = last[u.name];
+    const [word, why] = plain(u, f.units, f.extra);
+    w.className = 'win st-' + u.state + ' w-' + word + (u.pid ? '' : ' down') + (u.name === 'slm' ? ' supervisor' : '') +
+                  (u.gen > 1 ? ' gen-up' : '') + (casualty === u.name ? ' casualty' : '');
+    if (prev && u.pid && prev.pid !== u.pid) { w.classList.remove('flash'); void w.offsetWidth; w.classList.add('flash'); }
+    w.querySelector('.state').textContent = word;
+    w.querySelector('.why').textContent = why;
+    const body = w.querySelector('.body');
+    body.querySelectorAll('.clue').forEach(n => n.remove());
+    if (clue[u.name] && u.pid) body.prepend(el('span', 'clue' + (clue[u.name] === 'plain channel' ? ' key' : ''), clue[u.name]));
+    const meta = w.querySelector('.meta');
+    meta.innerHTML = '';
+    if (u.pid) {
+      meta.append(el('span', 'k', u.state));
+      meta.append(el('span', null, 'pid ' + u.pid));
+      if (u.gen) meta.append(el('span', 'gen', 'gen ' + u.gen));
+      meta.append(el('span', null, 'pri ' + u.prio));
+      if (!u.blocked && u.parent && u.parent !== 'procnto') meta.append(el('span', null, 'parent ' + u.parent));
+    }
+    last[u.name] = u;
+    tasks.append(el('div', 'task' + (u.pid ? '' : ' down'), u.name));
+  }
+  place(f.level, f.units);
+  requestAnimationFrame(() => drawCables(f.units));
+  setTimeout(() => drawCables(f.units), 450);   // again after the position transition
+}
+
+// ?replay=FILE plays a recorded take (.k9t: "seconds<TAB>K9 {json}") by the page's own clock,
+// so a video renderer can screenshot it; window.__k9t0 is the wall-clock moment playback started.
+const replayFile = new URLSearchParams(location.search).get('replay');
+if (replayFile) {
+  fetch(replayFile).then(r => r.text()).then(txt => {
+    const frames = txt.split('\n').map(l => {
+      const i = l.indexOf('\t'), j = l.indexOf('K9 {');
+      return i < 0 || j < 0 ? null : [parseFloat(l.slice(0, i)), JSON.parse(l.slice(j + 3))];
+    }).filter(Boolean);
+    const at = parseFloat(new URLSearchParams(location.search).get('at'));
+    if (!isNaN(at)) {   // &at=SECONDS: show the take as it stood at that moment (for screenshots)
+      const upto = frames.filter(([t]) => t <= at);
+      if (upto.length) render(upto[upto.length - 1][1]);
+      window.__k9ready = true;
+      return;
+    }
+    frames.forEach(([t, f]) => setTimeout(() => { try { render(f); } catch (e) { console.error(e); } }, t * 1000));
+    window.__k9t0 = Date.now();
+  });
+} else {
+  const es = new EventSource('/events');
+  es.onmessage = ev => { try { render(JSON.parse(ev.data)); } catch (e) { console.error(e); } };
+}
+</script>
+</body>
+</html>

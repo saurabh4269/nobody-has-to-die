@@ -1,0 +1,7 @@
+<!-- kill -9, level 8 "Untrusted": the supervisor's configuration (lab copy).
+     loader runs its plugins: the trusted one in the boot image, and whatever is in /tmp/k9/lab/plugins. -->
+<SLM:system>
+    <SLM:component name="loader">
+        <SLM:command>/proc/boot/loader</SLM:command>
+    </SLM:component>
+</SLM:system>

@@ -1,0 +1,62 @@
+k9:/tmp# k9 start 7
+  setting up level 7...
+
+  LEVEL 7: No Ability
+--------------------------------------------------------------------------
+  'porter' talks to I/O ports, which needs I/O privileges. It was started as an ordinary
+  user (uid 100), and it fails: Operation not permitted.
+
+  The lazy fix is to run it as root. Don't. Run porter as uid 100 with exactly the one
+  privilege it needs, and nothing more.
+
+  Rules
+  - porter must not run as root, and must not be able to become root.
+  - Launch it yourself once slm has stopped supervising it.
+--------------------------------------------------------------------------
+  k9 map  (what is running)   k9 hint  (stuck?)   k9 check  (did I win?)
+
+k9:/tmp# cat /tmp/k9/run/porter.log
+[gen 1 pid 40971] started (uid 100)
+[gen 1 pid 40971] cannot get I/O privileges: Operation not permitted (uid 100)
+
+k9:/tmp# cat /tmp/k9/lab/slm.xml
+<!-- kill -9, level 7 "No Ability": the supervisor's configuration (lab copy).
+     porter runs as uid 100 / gid 100, with the default (non-root) set of abilities. -->
+<SLM:system>
+    <SLM:component name="porter">
+        <SLM:command>/proc/boot/porter</SLM:command>
+        <SLM:user>100:100</SLM:user>
+    </SLM:component>
+</SLM:system>
+
+k9:/tmp# slmctl "stop porter"; porter & sleep 3
+[1] 77833
+
+k9:/tmp# k9 check
+  CHECK level 7: No Ability   (reading live system state)
+--------------------------------------------------------------------------
+  [--] porter (pid 77833) is running as root (uid 0 from /proc). That works, and that is the problem.
+--------------------------------------------------------------------------
+  RESULT: NOT YET  (k9 hint if you are stuck)
+
+k9:/tmp# slay -s KILL porter; on -u 100:100 -A nonroot,allow,io porter & sleep 3
+[2] 106507
+
+k9:/tmp# cat /tmp/k9/run/porter.log
+[1] - Killed               porter 
+[gen 1 pid 40971] started (uid 100)
+[gen 1 pid 40971] cannot get I/O privileges: Operation not permitted (uid 100)
+[gen 2 pid 77833] started (uid 0)
+[gen 2 pid 77833] I/O privileges granted (uid 0)
+[gen 3 pid 118796] started (uid 100)
+[gen 3 pid 118796] I/O privileges granted (uid 100)
+
+k9:/tmp# k9 check
+  CHECK level 7: No Ability   (reading live system state)
+--------------------------------------------------------------------------
+  [ok] porter (pid 118796) runs as uid 100, not root (from /proc)
+  [ok] porter got I/O privileges (ThreadCtl _NTO_TCTL_IO succeeded)
+  [ok] porter could NOT become root (setuid(0) refused): it has exactly what it needs
+--------------------------------------------------------------------------
+  RESULT: WIN  level 7 complete.  Next: k9 start 8
+

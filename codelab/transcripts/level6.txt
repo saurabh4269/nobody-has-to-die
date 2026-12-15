@@ -1,0 +1,77 @@
+k9:/tmp# k9 start 6
+  setting up level 6...
+
+  LEVEL 6: Fire and Forget
+--------------------------------------------------------------------------
+  The sensor fires events at the alarm, twice a second. For every event, the alarm
+  notifies the logger. But the logger writes to a very slow disk before it replies...
+  and the alarm waits for that reply. Events are piling up.
+
+  Make the alarm keep up. Leave the logger alone.
+
+  Rules
+  - Don't kill or restart the logger.
+  - The alarm's config is /tmp/k9/lab/alarm.conf; it reads it when it starts.
+--------------------------------------------------------------------------
+  k9 map  (what is running)   k9 hint  (stuck?)   k9 check  (did I win?)
+
+k9:/tmp# k9 map
+  kill -9  |  LEVEL 6  Fire and Forget   [pulses: notify without waiting]
+  GOAL: Make the alarm keep up with the sensor. Leave the logger alone.   [ NOT YET ]
+--------------------------------------------------------------------------
+  +- slm ----------+    +- sensor -------+    +- alarm --------+    +- logger -------+
+  | RECEIVE        |    | NANOSLEEP      |    | REPLY          |===>| NANOSLEEP      |
+  | pid 36874      |    | pid 40973      |    | pid 40972      |    | pid 40971      |
+  | pri 30         |    | gen 1  pri 10  |    | gen 1  pri 10  |    | gen 1  pri 10  |
+  +----------------+    +----------------+    +----------------+    +----------------+
+  slm supervises: sensor, alarm, logger
+--------------------------------------------------------------------------
+  sensor sent 1 event; alarm (notify=send) handled 1; logger got 0 pulses
+  config: /tmp/k9/lab/alarm.conf    supervisor: slmctl "listall -v"
+  Boxes: kernel state of thread 1, live from /proc.  ===> waiting on.  k9 map --table: details
+
+k9:/tmp# pidin -F "%a %b %N %J %B" | grep -E " (sensor|alarm|logger) "
+   40971   1 logger             NANOSLEEP                                  
+   40972   1 alarm              REPLY          40971                       
+   40973   1 sensor             NANOSLEEP                                  
+
+k9:/tmp# cat /tmp/k9/lab/alarm.conf
+# alarm configuration (read once, when the alarm starts)
+# notify=send   : MsgSend() to the logger, wait for its reply
+# notify=pulse  : MsgSendPulse() to the logger, never wait
+notify=send
+
+k9:/tmp# sed -i s/notify=send/notify=pulse/ /tmp/k9/lab/alarm.conf; slmctl "restart alarm"; sleep 5
+
+
+k9:/tmp# pidin -F "%a %b %N %J %B" | grep -E " (sensor|alarm|logger) "
+   40971   1 logger             RECEIVE        1                           
+   40973   1 sensor             NANOSLEEP                                  
+   94222   1 alarm              RECEIVE        1                           
+
+k9:/tmp# k9 map
+  kill -9  |  LEVEL 6  Fire and Forget   [pulses: notify without waiting]
+  GOAL: Make the alarm keep up with the sensor. Leave the logger alone.   [ NOT YET ]
+--------------------------------------------------------------------------
+  +- slm ----------+    +- sensor -------+    +- alarm --------+    +- logger -------+
+  | RECEIVE        |    | NANOSLEEP      |    | RECEIVE        |    | RECEIVE        |
+  | pid 36874      |    | pid 40973      |    | pid 94222      |    | pid 40971      |
+  | pri 30         |    | gen 1  pri 10  |    | gen 2  pri 10  |    | gen 1  pri 10  |
+  +----------------+    +----------------+    +----------------+    +----------------+
+  slm supervises: sensor, alarm, logger
+--------------------------------------------------------------------------
+  sensor sent 11 events; alarm (notify=pulse) handled 9; logger got 9 pulses
+  config: /tmp/k9/lab/alarm.conf    supervisor: slmctl "listall -v"
+  Boxes: kernel state of thread 1, live from /proc.  ===> waiting on.  k9 map --table: details
+
+k9:/tmp# k9 check
+  CHECK level 6: Fire and Forget   (reading live system state)
+--------------------------------------------------------------------------
+  [ok] slm and the logger are alive and untouched
+  [..] watching the alarm for 3 seconds (the sensor fires 2 events a second)...
+  [..] alarm (notify=pulse) handled 6 new events; it is in state RECEIVE
+  [ok] the alarm keeps up with the sensor
+  [ok] the logger has received 15 pulses from the alarm (6 while I watched); the alarm never waits for it
+--------------------------------------------------------------------------
+  RESULT: WIN  level 6 complete.  Next: k9 start 7
+
