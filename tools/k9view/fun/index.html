@@ -174,7 +174,7 @@
     <div id="dialog"><img class="fx" id="dlgfx" alt=""><div class="card"><div class="big" id="dlgbig"></div><div class="line" id="dlgline"></div></div></div>
     <div id="waiting"><img id="waitpic" alt=""><div>Waiting for QNX…</div><div class="sub">In the QNX console, type <code>k9 start 1</code></div></div>
   </div>
-  <div id="shelf"><div id="q">Q</div><div id="tasks" style="display:flex;gap:6px;overflow:hidden"></div><div class="legend"><span id="lg-w" style="display:none"><i class="lw"></i>waiting on</span><span id="lg-s" style="display:none"><span class="lb">🛟</span>looked after by slm</span></div><div class="brand">Nobody Has To Die · live from QNX 8.0 · simulated hardware · <a id="theme" href="/">Photon look</a></div></div>
+  <div id="shelf"><div id="q">Q</div><div id="tasks" style="display:flex;gap:6px;overflow:hidden"></div><div class="legend"><span id="lg-w" style="display:none"><i class="lw"></i>waiting on</span><span id="lg-s" style="display:none"><span class="lb">🛟</span>looked after by slm</span></div><div class="brand">Nobody Has To Die · live from QNX 8.0 · simulated hardware · <a id="theme" href="/photon">Photon look</a></div></div>
 
 <script>
 // Pictures live next to this page: /fun/img/ from k9view.py, or ./img/ when opened as a file path.
@@ -182,8 +182,8 @@ const BASE = location.pathname.endsWith('.html') ? location.pathname.replace(/[^
 const IMG = BASE + 'img/';
 document.body.style.setProperty('--bg', `url("${IMG}board-bg.png")`);
 document.getElementById('waitpic').src = IMG + 'critter-sleeping.png';
-// The other look of the same view: / from k9view.py, ../index.html when opened as a file (keeps ?replay=).
-document.getElementById('theme').href = location.pathname.endsWith('.html') ? BASE + '../index.html' + location.search : BASE + '../';
+// The other look of the same view: /photon from k9view.py, ../index.html when opened as a file (keeps ?replay=).
+document.getElementById('theme').href = location.pathname.endsWith('.html') ? BASE + '../index.html' + location.search : BASE + '../photon';
 // A short, friendly name for what each level teaches; the full QNX term is the tooltip.
 const LESSON = { 1: 'supervised restarts', 2: 'who restarts with whom', 3: 'messages and replies', 4: 'borrowed priority',
                  5: 'who owns a path', 6: 'notify without waiting', 7: 'least privilege', 8: 'trusted code only' };

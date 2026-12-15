@@ -10,9 +10,9 @@ It ships with a step-by-step codelab (`codelab/`) that teaches the same mechanis
 
 | Gridlock, blocked: each caller waits on the next | Won: one `SIGUSR1` to planner, nobody hurt |
 |---|---|
-| ![Critter Garden, level 3: ui, router, planner and relay wait on tin-can strings for driver, who juggles letters](ui/v2/screenshots/gridlock-blocked.png) | ![Critter Garden, level 3 won: ui holds its answer, planner wears a SIGUSR1 sticker](ui/v2/screenshots/gridlock-won.png) |
+| ![Critter Colony, level 3: ui, router and planner wait on relay, relay waits on driver over a tin-can string, driver juggles envelopes](ui/screenshots/fun/2-gridlock-blocked-chain.png) | ![Critter Colony, level 3 won: ui got its answer, planner says SIGUSR1, Level solved](ui/screenshots/fun/4-gridlock-won-one-sigusr1.png) |
 
-*The Critter Garden live view, replaying real game state recorded from QEMU. Each creature is a QNX process.*
+*The Critter Colony live view, replaying real game state recorded from QEMU. Each critter is a QNX process.*
 
 **The twist:** nobody has to die. `kill -9` is never the answer. QNX is built to outlive the
 kill. You win by finding out who owns a process and who is waiting on whom.
@@ -100,10 +100,13 @@ Same slm, a new beacon pid, generation 2. Making it stop for good is the puzzle.
 
 ### Live view (optional)
 
-The image also streams the board on its second serial port. A small host-side page
-draws it as Photon-style windows. Each window leads with a plain word (WAITING, IDLE, BUSY...) over
-the real kernel state, yellow cables show who is waiting on whom, the level's clues hang under the
-windows they describe, and a message box pops up on WON or LOST:
+The image also streams the board on its second serial port, and a small host-side page draws it as
+**Critter Colony**. Each process is a little critter whose pose shows its state (on the phone while
+WAITING, juggling envelopes while BUSY, knocked flat when DOWN), "waiting on" is a tin-can telephone
+string, and slm is the lifeguard (a 🛟 on a card means slm looks after it). Each card shows a name, a
+state and one short line (hover a card for its pid, priority and kernel state), the side shows a few big
+counters, the pill on top says NOT YET, WON or LOST, and a critter says what just happened to it ("back
+again!", "⚡ SIGUSR1", "got it!"):
 
 ```sh
 qemu-system-x86_64 -cpu max -m 1024 -smp 2 -nographic -no-reboot -kernel build/kill9.ifs \
@@ -111,38 +114,40 @@ qemu-system-x86_64 -cpu max -m 1024 -smp 2 -nographic -no-reboot -kernel build/k
 python3 tools/k9view/k9view.py          # in another terminal, then open http://127.0.0.1:5591/
 ```
 
-Level 3 (Gridlock) in the live view: a blocked message chain, the tempting `kill -9` (LOST), and one
-`SIGUSR1` to the right process (WON). All frames are real game state recorded from QEMU runs;
-more in [`ui/screenshots/`](ui/screenshots/)
-(re-shoot them headless with `uv run tools/k9view/capture.py`).
+Level 3 (Gridlock): a blocked message chain, the tempting `kill -9` (LOST), and one `SIGUSR1` to the
+right process (WON). All frames are real game state recorded from QEMU runs; more in
+[`ui/screenshots/fun/`](ui/screenshots/fun/) (re-shoot them headless with `uv run tools/k9view/capture.py`).
+The critter art was made with GPT-6.2 Astra image generation (prompts in
+[`tools/k9view/fun/img/PROMPTS.md`](tools/k9view/fun/img/PROMPTS.md)).
 
 | Blocked chain | `kill -9` the driver | One SIGUSR1 to planner |
 |---|---|---|
-| ![](ui/screenshots/2-gridlock-blocked-chain.png) | ![](ui/screenshots/3-gridlock-lost-after-kill9.png) | ![](ui/screenshots/4-gridlock-won-one-sigusr1.png) |
-
-**Critter Garden** ([`ui/v2/`](ui/v2/), the pictures at the top) draws the same frames as a picture-book
-garden: each process is a named creature, a tin-can string means "waiting on", the caretaker in the
-rescue ring is slm, and a sticker shows what you did to a creature (`SIGUSR1`, or "killed"). Live:
-`python3 ui/v2/serve.py` (instead of `k9view.py`, same ports). Offline: open `ui/v2/index.html` and
-pick a scene. [`ui/v2/CAPTURE.md`](ui/v2/CAPTURE.md) has all 20 scenes and how to re-shoot them.
+| ![](ui/screenshots/fun/2-gridlock-blocked-chain.png) | ![](ui/screenshots/fun/3-gridlock-lost-after-kill9.png) | ![](ui/screenshots/fun/4-gridlock-won-one-sigusr1.png) |
 
 To replay a recorded take without QEMU: `python3 tools/k9view/k9view.py --replay ui/takes/B-gridlock.k9t`
 (add `--at SECONDS` to freeze on one moment). `ui/takes/` holds four recorded takes; the screenshots and
 the film use them.
 
-**Second look: Critter Colony.** The same live view also comes in a playful theme at
-`http://127.0.0.1:5591/fun`. Each process is a little critter whose pose shows its state (on the phone
-while WAITING, juggling envelopes while BUSY, knocked flat when DOWN), "waiting on" is a tin-can
-telephone string, and slm is the lifeguard (a 🛟 on a card means slm looks after it). It reads the same
-game state and uses the same plain words, with as little text as possible: each card shows a name, a
-state and one short line (hover a card for its pid, priority and kernel state), the side shows a few big
-counters, commands stay in the console, and a critter says what just happened to it ("back again!",
-"⚡ SIGUSR1", "got it!"). The Photon page above stays the default; each page links to the other. The critter art was made with
-GPT-6.2 Astra image generation (prompts in [`tools/k9view/fun/img/PROMPTS.md`](tools/k9view/fun/img/PROMPTS.md)).
+#### Other looks
 
-| Blocked chain | `kill -9` the driver | One SIGUSR1 to planner |
-|---|---|---|
-| ![](ui/screenshots/fun/2-gridlock-blocked-chain.png) | ![](ui/screenshots/fun/3-gridlock-lost-after-kill9.png) | ![](ui/screenshots/fun/4-gridlock-won-one-sigusr1.png) |
+The same frames, drawn two other ways. Each page links to the others' look.
+
+- **Photon** (`http://127.0.0.1:5591/photon`): grey bevelled windows in the style of QNX's classic
+  desktop. Each window leads with a plain word over the real kernel state, and yellow cables show who
+  waits on whom. Screenshots in [`ui/screenshots/`](ui/screenshots/).
+
+  | Blocked chain | `kill -9` the driver | One SIGUSR1 to planner |
+  |---|---|---|
+  | ![](ui/screenshots/2-gridlock-blocked-chain.png) | ![](ui/screenshots/3-gridlock-lost-after-kill9.png) | ![](ui/screenshots/4-gridlock-won-one-sigusr1.png) |
+
+- **Critter Garden** ([`ui/v2/`](ui/v2/)): a picture-book garden. Each process is a named creature, the
+  caretaker in the rescue ring is slm, and a sticker shows what you did to a creature (`SIGUSR1`, or
+  "killed"). Live: `python3 ui/v2/serve.py` (instead of `k9view.py`, same ports). Offline: open
+  `ui/v2/index.html` and pick a scene. [`ui/v2/CAPTURE.md`](ui/v2/CAPTURE.md) has all 20 scenes.
+
+  | Blocked | Won |
+  |---|---|
+  | ![](ui/v2/screenshots/gridlock-blocked.png) | ![](ui/v2/screenshots/gridlock-won.png) |
 
 ## Codelab
 
@@ -178,7 +183,8 @@ the other runs.
   display, sensor, alarm, logger, porter, loader, plugin, intruder), installed under each unit's name so `pidin` shows the name.
 - `image/kill9.build`: the QNX 8.0 boot image (mkifs buildfile). procnto runs with `-qt` (pathtrust:
   only the image filesystem is trusted); `/tmp` is a qnx6 RAM disk.
-- `tools/k9view/`: the optional live view (Python stdlib server + one HTML page; `fun/` holds the Critter Colony theme and its AI-made art).
+- `tools/k9view/`: the optional live view (Python stdlib server; `fun/` is the default Critter Colony page and
+  its AI-made art, `index.html` the Photon look at `/photon`).
 - `tests/film_takes.py` records the takes in `ui/takes/` (console as asciinema, plus the live-view frames
   of the same boot). The film's source (script, Remotion project, audit, captions) is in `film/v2/`.
 - Only game-owned processes are ever signalled: the units recorded in `/tmp/k9/run` and the game's own

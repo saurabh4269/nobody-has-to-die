@@ -1270,13 +1270,14 @@ k9:/tmp# k9 stream - --once
 K9 {"seq":1,"level":3,"title":"Gridlock","idea":"Send/Receive/Reply and _NTO_CHF_UNBLOCK","goal":"Get ui its answer with ONE SIGUSR1 and no casualties.","result":"NOT YET","check":"","extra":"  channels:  router=UNBLOCK  planner=UNBLOCK  relay=plain  driver=UNBLOCK\n  signals used: 0 of 1\n  ui's answer:  (still waiting)","units":[{"name":"ui","pid":53262,"gen":1,"prio":10,"state":"REPLY","parent":"procnto","blocked":"router"},{"name":"router","pid":49165,"gen":1,"prio":10,"state":"REPLY","parent":"procnto","blocked":"planner"},{"name":"planner","pid":45068,"gen":1,"prio":10,"state":"REPLY","parent":"procnto","blocked":"relay"},{"name":"relay","pid":40971,"gen":1,"prio":10,"state":"REPLY","parent":"procnto","blocked":"driver"},{"name":"driver","pid":36874,"gen":1,"prio":10,"state":"NANOSLEEP","parent":"procnto","blocked":""}]}
 ```
 
-`tools/k9view/k9view.py` turns that into a browser view, with each process as a window and
-"waiting on" drawn as a cable (the screenshots in this codelab come from it):
+`tools/k9view/k9view.py` turns that into a browser view. The screenshots in this codelab use its Photon
+look (`/photon`), with each process as a window and "waiting on" drawn as a cable; the default page
+(`/`) shows the same frames as Critter Colony, with critters and tin-can strings:
 
 ```bash
 # terminal 1: the QNX console
 qemu-system-x86_64 -cpu max -m 1024 -smp 2 -nographic -no-reboot -kernel build/kill9.ifs \
     -serial mon:stdio -serial tcp:127.0.0.1:5590,server=on,wait=off
-# terminal 2 (needs Python 3), then open http://127.0.0.1:5591/
+# terminal 2 (needs Python 3), then open http://127.0.0.1:5591/ (or /photon)
 python3 tools/k9view/k9view.py
 ```

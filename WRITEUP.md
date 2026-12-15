@@ -40,15 +40,14 @@ and checks whether you won.
 themselves (their generation, the priority the kernel ran them at, the reply they got). Wrong moves
 lose for real reasons: a casualty, an outage, a privilege you didn't need.
 
-An optional live view streams the board over a second serial port to a browser page in a retro
-Photon style: each process is a window that leads with a plain word (WAITING, IDLE, BUSY) over the
-real kernel state, "waiting on" is a yellow cable, the level's clues sit on the windows they describe,
-a killed window collapses, a restarted one pops back, and a message box announces WON or LOST.
-A second, playful theme of the same page ("Critter Colony", at `/fun`) turns each process into a
-little critter whose pose shows its state, with tin-can telephone strings for "waiting on".
-**Critter Garden** (`ui/v2/`) draws the same frames as a picture-book meadow: each process is a named
-creature, slm is the caretaker in a rescue ring, and a sticker marks what the player did to a creature
-(a `SIGUSR1`, or "killed").
+An optional live view streams the board over a second serial port to a browser page, **Critter
+Colony**: each process is a little critter whose pose shows its state (on the phone while WAITING,
+juggling envelopes while BUSY, knocked flat when DOWN), "waiting on" is a tin-can telephone string, slm
+is the lifeguard, a pill on top says NOT YET, WON or LOST, and a critter says what just happened to it
+("back again!", "⚡ SIGUSR1"). The same frames come in two other looks: a retro **Photon** page (`/photon`),
+where each process is a bevelled window with a plain word over the real kernel state and a yellow cable
+for "waiting on", and **Critter Garden** (`ui/v2/`), a picture-book meadow where a sticker marks what the
+player did to a creature (a `SIGUSR1`, or "killed").
 
 The **codelab** (claat format, like the official QNX codelabs) walks through all eight levels:
 the problem, the tempting move, the mechanism, the fix and the check. Every expected-output block in it

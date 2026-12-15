@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""kill -9 live view: renders the game running inside QEMU, in a browser, Photon style.
+"""Nobody Has To Die live view: renders the game running inside QEMU, in a browser (Critter Colony or Photon look).
 
 The guest runs `k9 stream /dev/ser2`, which writes one JSON line ("K9 {...}") every half second to
 QEMU's second serial port. Start QEMU with that port as a TCP server, e.g.
     -serial stdio -serial tcp:127.0.0.1:5590,server=on,wait=off
 and this script connects to it, keeps the latest frame and serves:
-    http://127.0.0.1:5591/          the page (index.html next to this file)
+    http://127.0.0.1:5591/          the live view, Critter Colony look (fun/index.html; redirects to /fun/)
+    http://127.0.0.1:5591/photon    the same view, Photon look (index.html next to this file)
     http://127.0.0.1:5591/events    Server-Sent Events, one frame per message
     http://127.0.0.1:5591/state     the latest frame as JSON
 
@@ -83,7 +84,13 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
     def do_GET(self):
-        if self.path in ('/', '/index.html', '/fun', '/fun/', '/fun/index.html'):
+        if self.path == '/':
+            # Critter Colony is the default look; Photon stays at /photon.
+            self.send_response(302)
+            self.send_header('Location', '/fun/')
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+        elif self.path in ('/photon', '/photon/', '/index.html', '/fun', '/fun/', '/fun/index.html'):
             page = 'fun/index.html' if self.path.startswith('/fun') else 'index.html'
             body = open(os.path.join(HERE, page), 'rb').read()
             self.send_response(200)

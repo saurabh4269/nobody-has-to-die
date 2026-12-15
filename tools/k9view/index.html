@@ -137,7 +137,7 @@
       <div class="body"><div class="icon" id="dlgicon"></div><div><div class="big" id="dlgbig"></div><div class="line" id="dlgline"></div></div></div></div>
     <div id="waiting">waiting for the QNX guest… (k9 stream)</div>
   </div>
-  <div id="shelf"><div id="q">Q</div><div id="tasks" style="display:flex;gap:6px;overflow:hidden"></div><div class="legend"><span><i class="lw"></i>waiting on (blocked)</span><span><i class="ls"></i>supervised by slm</span></div><div class="brand">QNX 8.0 · QEMU x86_64 · simulated hardware · Nobody Has To Die · <a id="theme" href="fun">Critter look</a></div></div>
+  <div id="shelf"><div id="q">Q</div><div id="tasks" style="display:flex;gap:6px;overflow:hidden"></div><div class="legend"><span><i class="lw"></i>waiting on (blocked)</span><span><i class="ls"></i>supervised by slm</span></div><div class="brand">QNX 8.0 · QEMU x86_64 · simulated hardware · Nobody Has To Die · <a id="theme" href="/fun/">Critter look</a></div></div>
 
 <script>
 // Where each unit's window sits, per level: [column, row] on a grid. Unknown units go in a row.
@@ -321,7 +321,7 @@ function colorize(text) {
 
 // The other look of the same view: /fun from k9view.py, fun/index.html when opened as a file (keeps ?replay=).
 document.getElementById('theme').href = location.pathname.endsWith('.html')
-  ? location.pathname.replace(/[^/]*$/, 'fun/index.html') + location.search : location.pathname.replace(/\/?$/, '/') + 'fun';
+  ? location.pathname.replace(/[^/]*$/, 'fun/index.html') + location.search : '/fun/';
 
 // Re-fit the board when the window changes size (same frame, no new events).
 let lastFrame = null, fitTimer = 0;

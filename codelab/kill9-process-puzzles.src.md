@@ -617,13 +617,14 @@ after `k9 start 3`):
 
 @@run live 1@@
 
-`tools/k9view/k9view.py` turns that into a browser view, with each process as a window and
-"waiting on" drawn as a cable (the screenshots in this codelab come from it):
+`tools/k9view/k9view.py` turns that into a browser view. The screenshots in this codelab use its Photon
+look (`/photon`), with each process as a window and "waiting on" drawn as a cable; the default page
+(`/`) shows the same frames as Critter Colony, with critters and tin-can strings:
 
 ```bash
 # terminal 1: the QNX console
 qemu-system-x86_64 -cpu max -m 1024 -smp 2 -nographic -no-reboot -kernel build/kill9.ifs \
     -serial mon:stdio -serial tcp:127.0.0.1:5590,server=on,wait=off
-# terminal 2 (needs Python 3), then open http://127.0.0.1:5591/
+# terminal 2 (needs Python 3), then open http://127.0.0.1:5591/ (or /photon)
 python3 tools/k9view/k9view.py
 ```
